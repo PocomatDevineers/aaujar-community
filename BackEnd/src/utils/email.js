@@ -2,6 +2,23 @@ import nodemailer from "nodemailer";
 
 let transporter;
 
+function smtpConfigured() {
+  return Boolean(
+    process.env.SMTP_HOST &&
+      process.env.SMTP_USER &&
+      process.env.SMTP_PASS &&
+      process.env.MAIL_FROM,
+  );
+}
+
+function resendConfigured() {
+  return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+}
+
+export function emailConfigured() {
+  return resendConfigured() || smtpConfigured();
+}
+
 function getTransporter() {
   if (!transporter) {
     const port = Number(process.env.SMTP_PORT || 587);
@@ -18,23 +35,61 @@ function getTransporter() {
   return transporter;
 }
 
-export function emailConfigured() {
-  return Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS && process.env.MAIL_FROM);
+async function sendEmail({ to, subject, text, html }) {
+  if (resendConfigured()) {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: process.env.EMAIL_FROM,
+        to,
+        subject,
+        text,
+        html,
+      }),
+    });
+
+    if (!response.ok) {
+      const detail = await response.text();
+      throw new Error(`Resend returned ${response.status}: ${detail}`);
+    }
+    return "Resend";
+  }
+
+  if (smtpConfigured()) {
+    await getTransporter().sendMail({
+      from: process.env.MAIL_FROM,
+      to,
+      subject,
+      text,
+      html,
+    });
+    return "SMTP";
+  }
+
+  return null;
 }
 
 export async function sendPasswordResetEmail(to, token) {
   const siteUrl = (process.env.SITE_URL || "http://localhost:8444").replace(/\/$/, "");
   const resetUrl = `${siteUrl}/admin-reset-password?token=${encodeURIComponent(token)}`;
 
-  if (!emailConfigured()) return false;
-
-  await getTransporter().sendMail({
-    from: process.env.MAIL_FROM,
+  return sendEmail({
     to,
     subject: "Reset your AAUJAR admin password",
     text: `Use this link to reset your AAUJAR admin password. It expires in 30 minutes.\n\n${resetUrl}\n\nIf you did not request this, ignore this email.`,
     html: `<p>Use this link to reset your AAUJAR admin password. It expires in 30 minutes.</p><p><a href="${resetUrl}">Reset password</a></p><p>If you did not request this, ignore this email.</p>`,
   });
+}
 
-  return true;
+export async function sendTestEmail(to) {
+  return sendEmail({
+    to,
+    subject: "AAUJAR email test",
+    text: "Email is configured correctly for AAUJAR password reset emails.",
+    html: "<p>Email is configured correctly for AAUJAR password reset emails.</p>",
+  });
 }

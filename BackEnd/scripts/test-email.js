@@ -1,34 +1,20 @@
-import nodemailer from "nodemailer";
 import "../src/utils/env.js";
+import { emailConfigured, sendTestEmail } from "../src/utils/email.js";
 
-const required = ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "MAIL_FROM"];
-const missing = required.filter(key => !process.env[key]);
-if (missing.length) {
-  console.error("Missing SMTP keys: " + missing.join(", "));
+if (!emailConfigured()) {
+  console.error(
+    "No email provider configured. Set RESEND_API_KEY and EMAIL_FROM, or SMTP_HOST/SMTP_USER/SMTP_PASS/MAIL_FROM.",
+  );
   process.exit(1);
 }
 
-const port = Number(process.env.SMTP_PORT);
-const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST,
-  port,
-  secure: port === 465,
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
-  },
-});
+const recipient =
+  process.env.OWNER_EMAIL || process.env.EMAIL_FROM || process.env.MAIL_FROM;
 
 try {
-  await transporter.verify();
-  await transporter.sendMail({
-    from: process.env.MAIL_FROM,
-    to: process.env.OWNER_EMAIL || process.env.MAIL_FROM,
-    subject: "AAUJAR SMTP test",
-    text: "SMTP is configured correctly for AAUJAR password reset emails.",
-  });
-  console.log("SMTP verified. Test email sent.");
+  const provider = await sendTestEmail(recipient);
+  console.log(`${provider} verified. Test email sent to ${recipient}.`);
 } catch (error) {
-  console.error("SMTP test failed:", error.message);
+  console.error("Email test failed:", error.message);
   process.exit(1);
 }
