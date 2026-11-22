@@ -1,0 +1,72 @@
+import { apiGet, getToken } from "@/shared/utils/api"
+import { fromApiProduct, setCachedProducts } from "@/shared/data/products"
+import {
+  fromApiGalleryItem,
+  setCachedGalleryItems,
+} from "@/shared/data/galleryItems"
+import {
+  fromApiStudentWork,
+  setCachedStudentWorks,
+} from "@/shared/data/studentWorks"
+import {
+  fromApiBusinessSettings,
+  setCachedBusinessSettings,
+} from "@/shared/data/businessSettings"
+import { fromApiStaff, setCachedStaff } from "@/shared/data/staff"
+import {
+  fromApiProductInquiry,
+  setCachedProductInquiries,
+} from "@/shared/data/inquiries"
+import {
+  fromApiGeneralInquiry,
+  setCachedGeneralInquiries,
+} from "@/shared/data/generalInquiries"
+import {
+  fromApiSubscriber,
+  setCachedSubscribers,
+} from "@/shared/data/subscribers"
+
+type ListResponse = { items: Record<string, unknown>[] }
+
+export async function syncFromApi() {
+  try {
+    const [products, gallery, works, settings] = await Promise.all([
+      apiGet<ListResponse>("/api/products?limit=100"),
+      apiGet<Record<string, unknown>[]>("/api/gallery"),
+      apiGet<Record<string, unknown>[]>("/api/student-works"),
+      apiGet<Record<string, unknown> | null>("/api/settings"),
+    ])
+
+    setCachedProducts(products.data.items.map(fromApiProduct))
+    setCachedGalleryItems(gallery.data.map(fromApiGalleryItem))
+    setCachedStudentWorks(works.data.map(fromApiStudentWork))
+    setCachedBusinessSettings(fromApiBusinessSettings(settings.data))
+  } catch (error) {
+    console.info(
+      "Using cached content:",
+      error instanceof Error ? error.message : error,
+    )
+  }
+
+  if (!getToken()) return
+
+  try {
+    const [staff, productInquiries, generalInquiries, subscribers] =
+      await Promise.all([
+        apiGet<Record<string, unknown>[]>("/admin/staff"),
+        apiGet<Record<string, unknown>[]>("/admin/product-inquiries"),
+        apiGet<Record<string, unknown>[]>("/admin/general-inquiries"),
+        apiGet<Record<string, unknown>[]>("/admin/subscribers"),
+      ])
+
+    setCachedStaff(staff.data.map(fromApiStaff))
+    setCachedProductInquiries(productInquiries.data.map(fromApiProductInquiry))
+    setCachedGeneralInquiries(generalInquiries.data.map(fromApiGeneralInquiry))
+    setCachedSubscribers(subscribers.data.map(fromApiSubscriber))
+  } catch (error) {
+    console.info(
+      "Using cached admin data:",
+      error instanceof Error ? error.message : error,
+    )
+  }
+}

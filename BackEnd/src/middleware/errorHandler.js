@@ -1,0 +1,14 @@
+export function errorHandler(error, _req, res, _next) {
+  console.error(error.message || error);
+  if (res.headersSent) return;
+
+  const badRequest = error?.code === "LIMIT_FILE_SIZE" || error?.message === "Only image files are allowed.";
+  const status = badRequest ? 400 : 500;
+  const message = error?.code === "LIMIT_FILE_SIZE"
+    ? "Images must be 8 MB or smaller."
+    : badRequest
+      ? error.message
+      : "Something went wrong.";
+
+  res.status(status).json({ status: false, message });
+}

@@ -1,0 +1,127 @@
+import bcrypt from "bcryptjs";
+import { randomBytes } from "node:crypto";
+import AdminUser from "./model.js";
+import { validId } from "../../utils/ids.js";
+
+const publicUser = user => ({
+  id: user._id.toString(),
+  name: user.name,
+  email: user.email,
+  phone: user.phone || "",
+  role: user.role,
+  jobTitle: user.jobTitle || "",
+  status: user.status,
+  avatar: user.avatar || "",
+});
+
+function validate(body, partial = false) {
+  const errors = {};
+  if (!partial || "name" in body) {
+    if (!body.name || !String(body.name).trim()) errors.name = "Name is required.";
+  }
+  if (!partial || "email" in body) {
+    if (!body.email || !String(body.email).trim()) errors.email = "Email is required.";
+  }
+  if ("role" in body && !["Admin", "Staff"].includes(body.role)) errors.role = "Role must be Admin or Staff.";
+  if ("status" in body && !["Active", "Inactive"].includes(body.status)) errors.status = "Status must be Active or Inactive.";
+  return errors;
+}
+
+function duplicateEmail(error, res) {
+  if (error?.code !== 11000) return null;
+  return res.status(400).json({
+    status: false,
+    message: "Please fix the highlighted fields.",
+    errors: { email: "Email already exists." },
+  });
+}
+
+export async function listStaff(_req, res) {
+  const users = await AdminUser.find().sort({ createdAt: -1 }).lean();
+  res.json({ status: true, data: users.map(publicUser) });
+}
+
+export async function getStaff(req, res) {
+  if (!validId(req.params.id)) {
+    return res.status(404).json({ status: false, message: "Staff member not found." });
+  }
+  const user = await AdminUser.findById(req.params.id).lean();
+  if (!user) return res.status(404).json({ status: false, message: "Staff member not found." });
+  res.json({ status: true, data: publicUser(user) });
+}
+
+export async function createStaff(req, res) {
+  const errors = validate(req.body);
+  if (Object.keys(errors).length) {
+    return res.status(400).json({ status: false, message: "Please fix the highlighted fields.", errors });
+  }
+
+  const temporaryPassword = randomBytes(9).toString("base64url");
+  try {
+    const password = await bcrypt.hash(temporaryPassword, 10);
+    const user = await AdminUser.create({
+      name: req.body.name,
+      email: req.body.email,
+      phone: req.body.phone || "",
+      jobTitle: req.body.jobTitle || "",
+      avatar: req.body.avatar || "",
+      role: req.body.role || "Staff",
+      status: req.body.status || "Active",
+      password,
+      mustChangePassword: true,
+    });
+    return res.status(201).json({
+      status: true,
+      data: publicUser(user),
+      temporaryPassword,
+    });
+  } catch (error) {
+    return duplicateEmail(error, res) || Promise.reject(error);
+  }
+}
+
+export async function updateStaff(req, res) {
+  if (!validId(req.params.id)) {
+    return res.status(404).json({ status: false, message: "Staff member not found." });
+  }
+  const errors = validate(req.body, true);
+  if (Object.keys(errors).length) {
+    return res.status(400).json({ status: false, message: "Please fix the highlighted fields.", errors });
+  }
+  const updates = {};
+  for (const field of ["name", "email", "phone", "jobTitle", "avatar", "role", "status"]) {
+    if (field in req.body) updates[field] = req.body[field];
+  }
+
+  try {
+    const user = await AdminUser.findByIdAndUpdate(req.params.id, updates, {
+      returnDocument: "after",
+      runValidators: true,
+    }).lean();
+    if (!user) return res.status(404).json({ status: false, message: "Staff member not found." });
+    return res.json({ status: true, data: publicUser(user) });
+  } catch (error) {
+    return duplicateEmail(error, res) || Promise.reject(error);
+  }
+}
+
+export async function deleteStaff(req, res) {
+  if (!validId(req.params.id)) {
+    return res.status(404).json({ status: false, message: "Staff member not found." });
+  }
+  const user = await AdminUser.findById(req.params.id);
+  if (!user) return res.status(404).json({ status: false, message: "Staff member not found." });
+
+  if (user.role === "Admin") {
+    const admins = await AdminUser.countDocuments({ role: "Admin" });
+    if (admins <= 1) {
+      return res.status(400).json({
+        status: false,
+        message: "The last admin account cannot be deleted.",
+      });
+    }
+  }
+
+  await user.deleteOne();
+  res.json({ status: true, message: "Deleted" });
+}

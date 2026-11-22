@@ -1,0 +1,13 @@
+{
+  "title": "AAUJAR BY AJITA | Premium Fashion Design Academy in Pokhara, Nepal",
+  "description": "AAUJAR BY AJITA is a premium fashion design academy in Pokhara, Nepal, offering hands-on courses in design, pattern making, couture and portfolio building.",
+  "siteUrl": "https://aaujar.com",
+  "language": "en",
+  "robots": {
+    "index": true
+  },
+  "accessibility": {
+    "addBypassLinks": true,
+    "ignoreReducedMotion": false
+  }
+}

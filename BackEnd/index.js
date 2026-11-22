@@ -1,0 +1,62 @@
+import "./src/utils/env.js";
+import cors from "cors";
+import express from "express";
+import { connectDB } from "./src/utils/db.js";
+import publicRoutes from "./src/public/route.js";
+import adminRoutes from "./src/admin/route.js";
+import { errorHandler } from "./src/middleware/errorHandler.js";
+import { protect } from "./src/middleware/auth.js";
+
+const app = express();
+
+const defaultOrigins = [
+  "http://localhost:8443",
+  "http://localhost:8444",
+  "http://127.0.0.1:8443",
+  "http://127.0.0.1:8444",
+];
+const configuredOrigins = [process.env.CLIENT_URL, process.env.CORS_ORIGINS]
+  .filter(Boolean)
+  .flatMap((value) => value.split(","))
+  .map((value) => value.trim())
+  .filter(Boolean);
+const allowedOrigins = new Set([...defaultOrigins, ...configuredOrigins]);
+
+function isFigmaOrigin(origin) {
+  try {
+    const hostname = new URL(origin).hostname;
+    return hostname === "figma.com" || hostname.endsWith(".figma.com");
+  } catch {
+    return false;
+  }
+}
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.has(origin) || isFigmaOrigin(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error("Origin not allowed by CORS"));
+    },
+  }),
+);
+app.use(express.json());
+
+app.use("/api", publicRoutes);
+app.use("/admin", protect, adminRoutes);
+app.use(errorHandler);
+
+const port = process.env.PORT || 3000;
+
+async function start() {
+  await connectDB();
+  app.listen(port, () => {
+    console.log(`API listening on ${port}`);
+  });
+}
+
+start().catch((error) => {
+  console.error("Failed to start API:", error.message);
+  process.exit(1);
+});

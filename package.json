@@ -1,0 +1,11 @@
+{
+  "name": "aaujar-community",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "pnpm -C FrontEnd run dev",
+    "build": "pnpm -C FrontEnd run build",
+    "preview": "pnpm -C FrontEnd run preview",
+    "format": "pnpm -C FrontEnd run format"
+  }
+}

@@ -1,0 +1,101 @@
+import { PROJECTS } from "@/shared/data/data"
+import { apiDelete, apiPatch, apiPost } from "@/shared/utils/api"
+
+const STORAGE_KEY = "aaujar-student-work-groups"
+
+export type StudentWorkGroup = {
+  slug: string
+  num: string
+  title: string
+  student: string
+  course: string
+  category: string
+  image: string
+  heroImage: string
+  concept: string
+  inspiration: string
+  images: string[]
+}
+
+export const DEFAULT_STUDENT_WORKS: StudentWorkGroup[] = PROJECTS
+
+export function setCachedStudentWorks(groups: StudentWorkGroup[]) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(groups))
+}
+
+export function getStudentWorks(): StudentWorkGroup[] {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY)
+    return stored ? JSON.parse(stored) : DEFAULT_STUDENT_WORKS
+  } catch {
+    return DEFAULT_STUDENT_WORKS
+  }
+}
+
+export function fromApiStudentWork(
+  item: Record<string, unknown>,
+): StudentWorkGroup {
+  return {
+    slug: String(item.slug ?? ""),
+    num: String(item.num ?? ""),
+    title: String(item.title ?? ""),
+    student: String(item.student ?? ""),
+    course: String(item.course ?? ""),
+    category: String(item.category ?? ""),
+    image: String(item.image ?? ""),
+    heroImage: String(item.heroImage ?? ""),
+    concept: String(item.concept ?? ""),
+    inspiration: String(item.inspiration ?? ""),
+    images: Array.isArray(item.images) ? item.images.map(String) : [],
+  }
+}
+
+const toApiStudentWork = (group: StudentWorkGroup) => ({
+  slug: group.slug,
+  num: group.num,
+  title: group.title,
+  student: group.student,
+  course: group.course,
+  category: group.category,
+  image: group.image,
+  heroImage: group.heroImage,
+  concept: group.concept,
+  inspiration: group.inspiration,
+  images: group.images,
+})
+
+async function syncStudentWorks(
+  previous: StudentWorkGroup[],
+  next: StudentWorkGroup[],
+) {
+  const previousSlugs = new Set(previous.map((group) => group.slug))
+  const nextSlugs = new Set(next.map((group) => group.slug))
+  await Promise.all([
+    ...next
+      .filter((group) => !previousSlugs.has(group.slug))
+      .map((group) => apiPost("/admin/student-works", toApiStudentWork(group))),
+    ...next
+      .filter((group) => previousSlugs.has(group.slug))
+      .map((group) =>
+        apiPatch(
+          `/admin/student-works/by-slug/${encodeURIComponent(group.slug)}`,
+          toApiStudentWork(group),
+        ),
+      ),
+    ...previous
+      .filter((group) => !nextSlugs.has(group.slug))
+      .map((group) =>
+        apiDelete(
+          `/admin/student-works/by-slug/${encodeURIComponent(group.slug)}`,
+        ),
+      ),
+  ])
+}
+
+export function storeStudentWorks(groups: StudentWorkGroup[]) {
+  const previous = getStudentWorks()
+  setCachedStudentWorks(groups)
+  return syncStudentWorks(previous, groups).catch((error) =>
+    console.error("Student work sync failed:", error.message),
+  )
+}

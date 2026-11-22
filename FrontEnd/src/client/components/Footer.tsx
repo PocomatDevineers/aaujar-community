@@ -1,0 +1,342 @@
+import { useState, type FormEvent } from "react"
+import { useNavigate } from "react-router"
+import { subscribeEmail } from "@/shared/data/subscribers"
+import { useSiteData } from "@/shared/context/SiteDataContext"
+import FormStatusModal from "@/shared/components/FormStatusModal"
+import HoneypotField from "@/shared/components/HoneypotField"
+import InlineStatus from "@/shared/components/InlineStatus"
+import SmartImage from "@/shared/components/SmartImage"
+import { useAsyncAction } from "@/shared/hooks/useAsyncAction"
+
+const LINKS = [
+  { label: "Home", path: "/" },
+  { label: "About Us", path: "/about" },
+  { label: "Courses", path: "/courses" },
+  { label: "Student Work", path: "/student-work" },
+  { label: "Shop", path: "/shop" },
+  { label: "Gallery", path: "/gallery" },
+  { label: "Journal", path: "/journal" },
+  { label: "Contact", path: "/contact" },
+  { label: "Admission", path: "/admission" },
+]
+
+export default function Footer() {
+  const { settings: business } = useSiteData()
+  const navigate = useNavigate()
+  const [subscriberEmail, setSubscriberEmail] = useState("")
+  const [honeypot, setHoneypot] = useState("")
+  const [subscriptionResult, setSubscriptionResult] = useState<{
+    status: "success" | "error"
+    title: string
+    message: string
+  } | null>(null)
+  const [inlineStatus, setInlineStatus] = useState<{
+    status: "success" | "error"
+    message: string
+  } | null>(null)
+  const go = (p: string) => {
+    navigate(p)
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior })
+  }
+  const subscribe = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setInlineStatus(null)
+    if (honeypot.trim()) {
+      setSubscriberEmail("")
+      setHoneypot("")
+      setInlineStatus({
+        status: "success",
+        message: "Your subscription has been recorded.",
+      })
+      setSubscriptionResult({
+        status: "success",
+        title: "Welcome to AAUJAR updates.",
+        message:
+          "Your subscription has been recorded. This frontend preview does not send an external confirmation email.",
+      })
+      return
+    }
+    try {
+      const email = subscriberEmail.trim().toLowerCase()
+      const { result } = await subscribeEmail(email)
+      if (result === "duplicate") {
+        setInlineStatus({
+          status: "error",
+          message: "This email is already subscribed.",
+        })
+        setSubscriptionResult({
+          status: "error",
+          title: "You are already subscribed.",
+          message: `${email} is already on the AAUJAR updates list.`,
+        })
+        return
+      }
+      setSubscriberEmail("")
+      setInlineStatus({
+        status: "success",
+        message: "Your subscription has been recorded.",
+      })
+      setSubscriptionResult({
+        status: "success",
+        title:
+          result === "reactivated"
+            ? "Your subscription is active again."
+            : "Welcome to AAUJAR updates.",
+        message: `Your subscription has been recorded for ${email}. This frontend preview does not send an external confirmation email.`,
+      })
+    } catch {
+      setInlineStatus({
+        status: "error",
+        message: "Subscription could not be saved. Please try again.",
+      })
+      setSubscriptionResult({
+        status: "error",
+        title: "Subscription could not be saved.",
+        message: "Please check the email address and try again.",
+      })
+    }
+  }
+  const { busy, run } = useAsyncAction(subscribe)
+  return (
+    <footer
+      style={{
+        background: "var(--off-black)",
+        padding: "80px clamp(20px,5vw,40px) 40px",
+      }}
+    >
+      <div style={{ maxWidth: 1440, margin: "0 auto" }}>
+        <section className="footer-subscribe">
+          <div>
+            <p className="section-label">THE AAUJAR LETTER</p>
+            <h2>New work, studio stories and academy updates.</h2>
+          </div>
+          <form onSubmit={run} aria-busy={busy}>
+            <HoneypotField value={honeypot} onChange={setHoneypot} />
+            <label htmlFor="footer-subscriber-email">EMAIL ADDRESS</label>
+            <div>
+              <input
+                id="footer-subscriber-email"
+                required
+                type="email"
+                autoComplete="email"
+                value={subscriberEmail}
+                disabled={busy}
+                aria-busy={busy}
+                onChange={(event) => {
+                  setInlineStatus(null)
+                  setSubscriberEmail(event.target.value)
+                }}
+                placeholder="you@example.com"
+              />
+              <button type="submit" disabled={busy}>
+                {busy ? "SUBSCRIBING…" : "SUBSCRIBE →"}
+              </button>
+            </div>
+            {busy && <InlineStatus message="SUBSCRIBING…" status="busy" />}
+            {inlineStatus && (
+              <InlineStatus
+                message={inlineStatus.message}
+                status={inlineStatus.status}
+              />
+            )}
+            <p>Occasional updates only. You can unsubscribe at any time.</p>
+          </form>
+        </section>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr auto auto",
+            gap: 60,
+            marginBottom: 60,
+            alignItems: "start",
+          }}
+          className="footer-grid"
+        >
+          <div>
+            <div
+              style={{
+                background: "var(--warm-white)",
+                padding: "12px 16px",
+                display: "inline-block",
+                marginBottom: 20,
+              }}
+            >
+              <SmartImage
+                src={business.logo}
+                alt={`${business.name} — Fashion Design Academy`}
+                style={{ height: "80px", width: "auto", display: "block" }}
+              />
+            </div>
+            <p
+              className="section-label"
+              style={{ color: "var(--muted-brown)" }}
+            >
+              {business.tagline}
+            </p>
+            <p
+              style={{
+                color: "var(--muted-brown)",
+                fontSize: 14,
+                marginTop: 16,
+                lineHeight: 1.6,
+                maxWidth: 300,
+                opacity: 0.6,
+              }}
+            >
+              A creative fashion design academy in Pokhara, Nepal — dedicated to
+              individuality, craftsmanship and contemporary fashion education.
+            </p>
+          </div>
+          <nav style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <p
+              className="section-label"
+              style={{ color: "var(--muted-brown)", marginBottom: 6 }}
+            >
+              NAVIGATE
+            </p>
+            {LINKS.map((l) => (
+              <button
+                key={l.path}
+                type="button"
+                onClick={() => go(l.path)}
+                className="section-label"
+                title={`Go to ${l.label}`}
+                style={{
+                  color: "var(--muted-brown)",
+                  background: "none",
+                  border: "none",
+                  cursor: "pointer",
+                  textAlign: "left",
+                  padding: 0,
+                  transition: "color 0.2s",
+                }}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.color = "var(--ivory)")
+                }
+                onMouseLeave={(e) =>
+                  (e.currentTarget.style.color = "var(--muted-brown)")
+                }
+              >
+                {l.label.toUpperCase()}
+              </button>
+            ))}
+          </nav>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <p
+              className="section-label"
+              style={{ color: "var(--muted-brown)", marginBottom: 6 }}
+            >
+              FOLLOW
+            </p>
+            {["INSTAGRAM", "FACEBOOK", "TIKTOK"].map((s) => (
+              <p
+                key={s}
+                className="section-label"
+                style={{
+                  color: "var(--muted-brown)",
+                  cursor: "pointer",
+                  transition: "color 0.2s",
+                }}
+                onMouseEnter={(e) =>
+                  ((e.currentTarget as HTMLElement).style.color =
+                    "var(--ivory)")
+                }
+                onMouseLeave={(e) =>
+                  ((e.currentTarget as HTMLElement).style.color =
+                    "var(--muted-brown)")
+                }
+              >
+                {s}
+              </p>
+            ))}
+            <div style={{ marginTop: 16 }}>
+              <p
+                className="section-label"
+                style={{ color: "var(--muted-brown)", marginBottom: 4 }}
+              >
+                CONTACT
+              </p>
+              <p
+                style={{
+                  color: "var(--muted-brown)",
+                  fontSize: 14,
+                  opacity: 0.7,
+                }}
+              >
+                {business.email}
+              </p>
+              <p
+                style={{
+                  color: "var(--muted-brown)",
+                  fontSize: 14,
+                  opacity: 0.7,
+                }}
+              >
+                {business.location}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => go("/admin-login")}
+              className="section-label"
+              title="Open admin preview"
+              style={{
+                color: "var(--champagne)",
+                background: "transparent",
+                border: "1px solid rgba(232,213,176,0.25)",
+                cursor: "pointer",
+                padding: "10px 14px",
+                marginTop: 14,
+                textAlign: "left",
+                width: "fit-content",
+              }}
+            >
+              ADMIN PREVIEW →
+            </button>
+          </div>
+        </div>
+        <div
+          style={{
+            borderTop: "1px solid rgba(139,107,74,0.12)",
+            paddingTop: 24,
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 8,
+          }}
+        >
+          <p
+            className="section-label"
+            style={{ color: "var(--muted-brown)", opacity: 0.5 }}
+          >
+            © 2026 AAUJAR BY AJITA. ALL RIGHTS RESERVED.
+          </p>
+          <p
+            className="section-label"
+            style={{ color: "var(--muted-brown)", opacity: 0.35 }}
+          >
+            POKHARA · NEPAL
+          </p>
+        </div>
+      </div>
+      {subscriptionResult && (
+        <FormStatusModal
+          status={subscriptionResult.status}
+          label={
+            subscriptionResult.status === "success"
+              ? "SUBSCRIPTION RECORDED"
+              : "SUBSCRIPTION NOT SAVED"
+          }
+          title={subscriptionResult.title}
+          message={subscriptionResult.message}
+          actionLabel="CLOSE"
+          onClose={() => {
+            setSubscriptionResult(null)
+            setInlineStatus(null)
+          }}
+        />
+      )}
+    </footer>
+  )
+}
