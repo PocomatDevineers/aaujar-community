@@ -75,7 +75,7 @@ Purpose: working notes for this project — decisions, session history, current 
 - Deployment config: frontend reads `VITE_API_BASE` (fallback `http://localhost:3001`), backend reads `CLIENT_URL`/`CORS_ORIGINS`, and the HTML CSP/canonical are injected from `VITE_API_BASE` plus `.figma/make/site.json`. Set these for the chosen host before production deploy.
 - Auth and staff directory are merged into `AdminUser`; `Staff` collection is gone. New staff accounts get a generated temporary password shown once in the admin UI.
 - Bootstrap admin credentials were removed from `.env`; the password exists only as a bcrypt hash in `AdminUser`. Add them back temporarily to rerun `seed:admin`.
-- No git repository initialized.
+- Git initialized on `main`; baseline commit `798563b` pushed to the private repo `https://github.com/AnkitAleMgr/aaujar-community` (code only, no GitHub Pages yet). Secrets are excluded by `.gitignore`.
 
 ## Commands
 
@@ -100,7 +100,7 @@ Purpose: working notes for this project — decisions, session history, current 
 ### Immediate / small
 - [x] Decide KATHMANDU vs POKHARA: keep Pokhara (site already uses it everywhere); original brief is outdated.
 - [x] Removed the now-empty `src/imports/` directory.
-- [ ] Initialize git and commit a clean baseline (ask first — no commits yet).
+- [x] Initialize git and commit a clean baseline; pushed as `798563b` to private `AnkitAleMgr/aaujar-community`.
 
 ### Foundations
 - [x] Create the separate `BackEnd/` app with its own `package.json`/lockfile and dependencies.
