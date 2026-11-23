@@ -9,7 +9,8 @@
     "seed:admin": "node src/admin/auth/seed.js",
     "seed:demo": "node scripts/seed-demo-data.js",
     "migrate:staff": "node src/admin/auth/migrateStaff.js",
-    "test:email": "node scripts/test-email.js"
+    "test:email": "node scripts/test-email.js",
+    "test:smoke": "node scripts/smoke-test.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.0",

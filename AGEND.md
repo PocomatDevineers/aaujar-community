@@ -63,6 +63,11 @@ Purpose: working notes for this project — decisions, session history, current 
 44. Added deployment configuration groundwork without committing or deploying. `FrontEnd/src/shared/utils/api.ts` now uses `VITE_API_BASE` with a localhost fallback; `FrontEnd/vite.config.ts` injects `__API_ORIGIN__` and `__SITE_URL__` into the HTML shell, so the CSP and canonical link follow the configured API/site URLs; `BackEnd/index.js` now restricts CORS to localhost, Figma domains and `CLIENT_URL`/`CORS_ORIGINS` instead of allowing every origin. `BackEnd/.env.example` documents `CLIENT_URL` and `CORS_ORIGINS`. Final deployment still needs a chosen host/domain plus `VITE_API_BASE` in the frontend environment. Verified on 23 Nov 2026: `tsc --noEmit`, `pnpm run build`, API endpoints (health/products/categories/gallery/student-works/settings), frontend routes, and built HTML placeholders/canonical all pass with the localhost fallback.
 45. Confirmed the deployment direction: real business site, zero-cost backend. Chose Cloudflare Pages for the static frontend (Vercel Hobby is non-commercial only) and Render free for the Express API, accepting ~1 min cold starts. Added `FrontEnd/public/_redirects` for SPA fallback, `.github/workflows/keep-alive.yml` to ping `/api/health` every 10 minutes via the `API_HEALTH_URL` repository variable, and switched email to Resend's HTTP API (`RESEND_API_KEY`, `EMAIL_FROM`) with SMTP kept as a local fallback. Updated `test-email.js` and `.env.example`. Typecheck, build, backend syntax and workflow YAML validation pass.
 46. Deployed the site. Resend uses the test sender `onboarding@resend.dev` with the admin Gmail as the signup address, so no DNS verification was needed; local `pnpm test:email` succeeded. Render free API is live at `https://aaujar-api.onrender.com` (all six public endpoints 200); Cloudflare Pages site is live at `https://aaujar.pages.dev` (SPA routes 200, built HTML points to the Render origin). Set `API_HEALTH_URL` in GitHub and manually ran the keep-alive workflow successfully. After adding `SITE_URL`/`CLIENT_URL`/`CORS_ORIGINS` = `https://aaujar.pages.dev` in Render, CORS is correct (GET 200, preflight 204, invalid login 401 with the right Allow-Origin). Canonical still points to `https://aaujar.com` from `.figma/make/site.json`; custom domain setup is pending.
+47. Restored demo content via `fc0d1b5`: `BackEnd/scripts/demo-data.json` plus `seed-demo-data.js` and a `pnpm seed:demo` script.
+48. Added double opt-in subscriptions (`e5060d2`): new subscribers start `Pending` with hashed confirm/unsubscribe tokens in MongoDB, confirmation and unsubscribe emails via Resend/SMTP, `formLimiter` on public POSTs, and frontend/admin status messaging.
+49. Added double opt-in product/general enquiries (`ac2098e`): public POSTs now send a signed 30-minute confirmation JWT instead of saving immediately; `/api/inquiries/confirm` creates the record and redirects to the source page with `?inquiry=confirmed|invalid`, and all three enquiry forms show a check-your-inbox state.
+50. Restarted the local API and verified both opt-in flows with email providers disabled: confirmation emails were not sent, records were only created after confirmation, redirects/replay/expiry/subscription/rate-limit all passed. Replaced the in-memory replay `Set` with a durable `tokenJti` field on both inquiry models and a database replay check. Added `BackEnd/scripts/smoke-test.js` and `pnpm test:smoke` (13 HTTP checks) plus `--deep` (28 checks including DB-backed opt-in flows with cleanup); all pass.
+51. Checked the custom domain: `aaujar.com` still uses Spaceship nameservers with no A/CNAME and does not answer HTTPS, while the deployed canonical already points to `https://aaujar.com`. Connecting it needs user DNS/host action.
 
 ## Deployment plan (chosen 23 Nov 2026)
 
@@ -86,6 +91,8 @@ Purpose: working notes for this project — decisions, session history, current 
 - Bootstrap admin credentials were removed from `.env`; the password exists only as a bcrypt hash in `AdminUser`. Add them back temporarily to rerun `seed:admin`.
 - Git initialized on `main`; baseline commit `798563b` pushed to the private repo `https://github.com/AnkitAleMgr/aaujar-community`. Secrets are excluded by `.gitignore`.
 - Live deployment: frontend `https://aaujar.pages.dev`, API `https://aaujar-api.onrender.com`. CORS allows the Pages origin; keep-alive pings `/api/health` every 10 minutes via GitHub Actions. Custom domain not connected yet.
+- `pnpm test:smoke` runs 13 HTTP checks; `pnpm test:smoke -- --deep` runs 28 checks including DB-backed opt-in flows and cleans up its records. For local runs start the API with `PORT=3001` (the `.env` default is `3000`); disable `RESEND_API_KEY`/SMTP to avoid sending test email.
+- Both public enquiry types are double opt-in: POST sends a 30-minute signed confirmation link, `/api/inquiries/confirm` writes the record, and `tokenJti` prevents replay across restarts. Subscriptions also remain Pending until confirmed.
 
 ## Commands
 
@@ -94,7 +101,7 @@ Purpose: working notes for this project — decisions, session history, current 
 - `npx pnpm@10.34.3 run dev` — forwards to `FrontEnd` (normally already running in Figma Make).
 - `npx pnpm@10.34.3 -C FrontEnd exec tsc --noEmit` — typecheck.
 - Do not run `npx pnpm@10.34.3 run format` until oxfmt is scoped; bare oxfmt scans `node_modules` and its TS/TSX output has broken syntax before.
-- Backend (from `BackEnd/`): `npx pnpm@10.34.3 run dev`, `npx pnpm@10.34.3 start`, `npx pnpm@10.34.3 run seed:admin`, `npx pnpm@10.34.3 run migrate:staff`. `.env` contains `MONGO_DB_URI`, auth secrets and admin credentials; never print or commit it.
+- Backend (from `BackEnd/`): `npx pnpm@10.34.3 run dev`, `npx pnpm@10.34.3 start`, `npx pnpm@10.34.3 run seed:admin`, `npx pnpm@10.34.3 run seed:demo`, `npx pnpm@10.34.3 run migrate:staff`, `npx pnpm@10.34.3 run test:email`, `npx pnpm@10.34.3 run test:smoke [-- --deep]`. `.env` contains `MONGO_DB_URI`, auth secrets and email credentials; never print or commit it.
 
 ## Conventions to follow (from the guide)
 
@@ -133,5 +140,6 @@ Purpose: working notes for this project — decisions, session history, current 
 - [x] Add per-route SEO metadata, `sitemap.xml`, `llms.txt` and a static CSP; keep the existing `robots.txt` and dev/preview noindex behavior.
 - [x] Improve accessibility: aria labels, live regions, field-level errors, loading/empty/error states.
 - [x] Add form honeypots.
-- [ ] Add tests or an e2e smoke script; keep build and typecheck green after every change.
-- [x] Deployment: live on Cloudflare Pages + Render free with Resend email and GitHub keep-alive; smoke-tested. Custom domain/canonical alignment is still open.
+- [x] Add an e2e smoke script (`pnpm test:smoke`, `--deep` for opt-in flows); keep build and typecheck green after every change.
+- [x] Deployment: live on Cloudflare Pages + Render free with Resend email and GitHub keep-alive; smoke-tested.
+- [ ] Connect `aaujar.com`: add the Cloudflare Pages CNAME at Spaceship (or move nameservers to Cloudflare), add the custom domain in Pages, then verify the existing `https://aaujar.com` canonical and update `SITE_URL`/`CLIENT_URL`/`CORS_ORIGINS` in Render if the public origin changes.

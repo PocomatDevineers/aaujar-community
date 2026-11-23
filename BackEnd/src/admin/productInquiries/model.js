@@ -10,6 +10,7 @@ const productInquirySchema = new mongoose.Schema({
   quantity: { type: Number, default: 1, min: 1 },
   message: { type: String, trim: true },
   date: { type: Date, default: Date.now },
+  tokenJti: { type: String, index: true, sparse: true },
   status: {
     type: String,
     enum: ["New", "Reviewed", "Completed", "Cancelled"],

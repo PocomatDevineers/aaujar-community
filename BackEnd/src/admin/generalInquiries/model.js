@@ -11,6 +11,7 @@ const generalInquirySchema = new mongoose.Schema({
   motivation: { type: String, trim: true },
   message: { type: String, trim: true },
   date: { type: Date, default: Date.now },
+  tokenJti: { type: String, index: true, sparse: true },
   status: {
     type: String,
     enum: ["New", "Reviewed", "Completed", "Cancelled"],

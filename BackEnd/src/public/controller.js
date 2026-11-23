@@ -21,8 +21,6 @@ const INQUIRY_SOURCES = {
   contact: "/contact",
   admission: "/admission",
 };
-const usedInquiryTokens = new Set();
-
 const tokenHash = token =>
   crypto.createHash("sha256").update(token).digest("hex");
 
@@ -204,21 +202,17 @@ export async function confirmInquiry(req, res) {
       String(req.query.token || ""),
       process.env.ACCESS_TOKEN_SECRET,
     );
-    if (
-      !["product", "general"].includes(decoded.kind) ||
-      usedInquiryTokens.has(decoded.jti)
-    ) {
+    if (!["product", "general"].includes(decoded.kind) || !decoded.jti) {
       return redirectInquiry(res, decoded.source, "invalid");
     }
 
     source = inquirySource(decoded.source);
-    usedInquiryTokens.add(decoded.jti);
-
-    if (decoded.kind === "product") {
-      await ProductInquiry.create(decoded.payload);
-    } else {
-      await GeneralInquiry.create(decoded.payload);
+    const Model = decoded.kind === "product" ? ProductInquiry : GeneralInquiry;
+    if (await Model.exists({ tokenJti: decoded.jti })) {
+      return redirectInquiry(res, source, "invalid");
     }
+
+    await Model.create({ ...decoded.payload, tokenJti: decoded.jti });
 
     return redirectInquiry(res, source, "confirmed");
   } catch {
