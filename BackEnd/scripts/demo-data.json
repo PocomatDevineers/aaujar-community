@@ -1,0 +1,475 @@
+{
+  "products": [
+    {
+      "id": "1",
+      "name": "Ivory Drape Dress",
+      "category": "EVENING WEAR",
+      "price": "NPR 18,500",
+      "tag": "NEW",
+      "image": "https://images.unsplash.com/photo-1659522761084-79196b64abe4?w=900&h=1200&fit=crop&auto=format",
+      "sizes": ["XS", "S", "M", "L"],
+      "description": "A fluid ivory drape in soft georgette, cut to fall effortlessly from shoulder to floor. Handfinished at the Aaujar studio.",
+      "sku": "AAU-EDD-001",
+      "stock": 4
+    },
+    {
+      "id": "2",
+      "name": "Charcoal Structured Kurta",
+      "category": "READY TO WEAR",
+      "price": "NPR 12,000",
+      "tag": "BESTSELLER",
+      "image": "https://images.unsplash.com/photo-1575354196644-9de51010f481?w=900&h=1200&fit=crop&auto=format",
+      "sizes": ["S", "M", "L", "XL"],
+      "description": "Clean architectural lines in deep charcoal linen. A modern Nepali silhouette designed for everyday elegance.",
+      "sku": "AAU-CSK-002",
+      "stock": 8
+    },
+    {
+      "id": "3",
+      "name": "Champagne Evening Gown",
+      "category": "COUTURE",
+      "price": "NPR 45,000",
+      "tag": "LIMITED",
+      "image": "https://images.unsplash.com/photo-1551621955-fa07d4b1376b?w=900&h=1200&fit=crop&auto=format",
+      "sizes": ["XS", "S", "M"],
+      "description": "A hand-draped champagne gown with delicate bead embellishment along the neckline. Made to order at the studio.",
+      "sku": "AAU-CEG-003",
+      "stock": 2
+    },
+    {
+      "id": "4",
+      "name": "Maroon Embroidered Set",
+      "category": "FESTIVE WEAR",
+      "price": "NPR 24,000",
+      "tag": "NEW",
+      "image": "https://images.unsplash.com/photo-1568252542512-9fe8fe9c87bb?w=900&h=1200&fit=crop&auto=format",
+      "sizes": ["S", "M", "L"],
+      "description": "Rich maroon fabric with hand-embroidered Dhaka-inspired motifs. A celebration of Nepali craft in contemporary form.",
+      "sku": "AAU-MES-004",
+      "stock": 5
+    },
+    {
+      "id": "5",
+      "name": "Sage Wrap Dress",
+      "category": "READY TO WEAR",
+      "price": "NPR 9,800",
+      "tag": "",
+      "image": "https://images.unsplash.com/photo-1653152707179-125e4e184a0b?w=900&h=1200&fit=crop&auto=format",
+      "sizes": ["XS", "S", "M", "L", "XL"],
+      "description": "A relaxed wrap silhouette in sage green modal. Versatile, breathable and thoughtfully cut for real bodies.",
+      "sku": "AAU-SWD-005",
+      "stock": 12
+    },
+    {
+      "id": "6",
+      "name": "Rust Linen Co-ord",
+      "category": "READY TO WEAR",
+      "price": "NPR 15,500",
+      "tag": "BESTSELLER",
+      "image": "https://images.unsplash.com/photo-1664515226058-03952a19bd76?w=900&h=1200&fit=crop&auto=format",
+      "sizes": ["S", "M", "L"],
+      "description": "Wide-leg trousers and a cropped blouse in washed rust linen. Relaxed tailoring with an editorial edge.",
+      "sku": "AAU-RLC-006",
+      "stock": 7
+    },
+    {
+      "id": "7",
+      "name": "Dhaka Patchwork Jacket",
+      "category": "HERITAGE EDIT",
+      "price": "NPR 28,000",
+      "tag": "LIMITED",
+      "image": "https://images.unsplash.com/photo-1640923160720-35dddb6348ab?w=700&h=900&fit=crop&auto=format",
+      "sizes": ["S", "M", "L"],
+      "description": "A structured jacket in patchworked Dhaka fabric — each piece is unique. Traditional weave, contemporary tailoring.",
+      "sku": "AAU-DPJ-007",
+      "stock": 3
+    },
+    {
+      "id": "8",
+      "name": "Nude Slip Dress",
+      "category": "EVENING WEAR",
+      "price": "NPR 11,200",
+      "tag": "",
+      "image": "https://images.unsplash.com/photo-1616348490852-d80c545b4f79?w=900&h=1200&fit=crop&auto=format",
+      "sizes": ["XS", "S", "M", "L"],
+      "description": "A minimal bias-cut slip in nude silk charmeuse. Effortless luxury for evenings and occasions.",
+      "sku": "AAU-NSD-008",
+      "stock": 6
+    },
+    {
+      "id": "9",
+      "name": "Midnight Column Dress",
+      "category": "EVENING WEAR",
+      "price": "NPR 21,500",
+      "tag": "NEW",
+      "image": "https://images.unsplash.com/photo-1613909671501-f9678ffc1d33?w=900&h=1200&fit=crop&auto=format",
+      "sizes": ["XS", "S", "M", "L"],
+      "description": "A sculpted evening silhouette in midnight black with a clean neckline and fluid floor-length finish.",
+      "sku": "AAU-MCD-009",
+      "stock": 4
+    },
+    {
+      "id": "10",
+      "name": "Ivory Atelier Jacket",
+      "category": "COUTURE",
+      "price": "NPR 32,000",
+      "tag": "LIMITED",
+      "image": "https://images.unsplash.com/photo-1715852700550-6436320162e6?w=700&h=1000&fit=crop&auto=format",
+      "sizes": ["S", "M", "L"],
+      "description": "An ivory statement jacket shaped by hand at the AAUJAR atelier, balancing precise tailoring with soft architectural volume.",
+      "sku": "AAU-IAJ-010",
+      "stock": 2
+    }
+  ],
+  "galleryItems": [
+    {
+      "id": "1",
+      "src": "https://images.unsplash.com/photo-1543728069-a3f97c5a2f32?w=1400&h=900&fit=crop&auto=format",
+      "cat": "RUNWAY",
+      "title": "Annual Showcase 2026",
+      "w": 2,
+      "h": 2,
+      "productId": "3"
+    },
+    {
+      "id": "2",
+      "src": "https://images.unsplash.com/photo-1557777586-f6682739fcf3?w=700&h=900&fit=crop&auto=format",
+      "cat": "WORKSHOPS",
+      "title": "Illustration Workshop",
+      "w": 1,
+      "h": 1
+    },
+    {
+      "id": "3",
+      "src": "https://images.unsplash.com/photo-1672642919597-aaa50a2d328a?w=700&h=500&fit=crop&auto=format",
+      "cat": "BEHIND THE SCENES",
+      "title": "Fabric Selection",
+      "w": 1,
+      "h": 1
+    },
+    {
+      "id": "4",
+      "src": "https://images.unsplash.com/photo-1653152707179-125e4e184a0b?w=900&h=1200&fit=crop&auto=format",
+      "cat": "FASHION",
+      "title": "Student Collection",
+      "w": 1,
+      "h": 2,
+      "productId": "5"
+    },
+    {
+      "id": "5",
+      "src": "https://images.unsplash.com/photo-1673201229733-69d19c5c4a87?w=900&h=700&fit=crop&auto=format",
+      "cat": "STUDIO",
+      "title": "The Studio",
+      "w": 2,
+      "h": 1
+    },
+    {
+      "id": "6",
+      "src": "https://images.unsplash.com/photo-1740319256347-0cf3d86f7af8?w=700&h=500&fit=crop&auto=format",
+      "cat": "WORKSHOPS",
+      "title": "Embroidery Study",
+      "w": 1,
+      "h": 1
+    },
+    {
+      "id": "7",
+      "src": "https://images.unsplash.com/photo-1575354196644-9de51010f481?w=900&h=1200&fit=crop&auto=format",
+      "cat": "FASHION",
+      "title": "Monochrome",
+      "w": 1,
+      "h": 2,
+      "productId": "2"
+    },
+    {
+      "id": "8",
+      "src": "https://images.unsplash.com/photo-1733322991133-2de13aa12c57?w=900&h=1200&fit=crop&auto=format",
+      "cat": "RUNWAY",
+      "title": "Threads of Nepal",
+      "w": 1,
+      "h": 1
+    },
+    {
+      "id": "9",
+      "src": "https://images.unsplash.com/photo-1753162658449-e0f19e1a4cfc?w=1200&h=700&fit=crop&auto=format",
+      "cat": "STUDIO",
+      "title": "Design Workshop",
+      "w": 2,
+      "h": 1
+    },
+    {
+      "id": "10",
+      "src": "https://images.unsplash.com/photo-1586447795212-b8ea5253ac2c?w=700&h=900&fit=crop&auto=format",
+      "cat": "STUDENT LIFE",
+      "title": "Portfolio Day",
+      "w": 1,
+      "h": 1
+    },
+    {
+      "id": "11",
+      "src": "https://images.unsplash.com/photo-1568252542512-9fe8fe9c87bb?w=900&h=1200&fit=crop&auto=format",
+      "cat": "FASHION",
+      "title": "Couture Evening",
+      "w": 1,
+      "h": 2,
+      "productId": "4"
+    },
+    {
+      "id": "12",
+      "src": "https://images.unsplash.com/photo-1464699908537-0954e50791ee?w=900&h=600&fit=crop&auto=format",
+      "cat": "WORKSHOPS",
+      "title": "Pattern Making",
+      "w": 1,
+      "h": 1
+    },
+    {
+      "id": "13",
+      "src": "https://images.unsplash.com/photo-1626784579980-db39c1a13aa9?w=700&h=900&fit=crop&auto=format",
+      "cat": "STUDIO",
+      "title": "At the Machine",
+      "w": 1,
+      "h": 1
+    },
+    {
+      "id": "14",
+      "src": "https://images.unsplash.com/photo-1733322992706-1210ca79f4df?w=1400&h=900&fit=crop&auto=format",
+      "cat": "RUNWAY",
+      "title": "Group Finale",
+      "w": 2,
+      "h": 1
+    },
+    {
+      "id": "15",
+      "src": "https://images.unsplash.com/photo-1664515226058-03952a19bd76?w=900&h=1200&fit=crop&auto=format",
+      "cat": "FASHION",
+      "title": "Colour Study",
+      "w": 1,
+      "h": 2,
+      "productId": "6"
+    },
+    {
+      "id": "16",
+      "src": "https://images.unsplash.com/photo-1731504799594-d396af7e9920?w=700&h=500&fit=crop&auto=format",
+      "cat": "BEHIND THE SCENES",
+      "title": "Textile Archive",
+      "w": 1,
+      "h": 1
+    },
+    {
+      "id": "17",
+      "src": "https://images.unsplash.com/photo-1715852700550-6436320162e6?w=700&h=1000&fit=crop&auto=format",
+      "cat": "FASHION",
+      "title": "Couture Display",
+      "w": 1,
+      "h": 1
+    },
+    {
+      "id": "18",
+      "src": "https://images.unsplash.com/photo-1624525005654-c828ed32950d?w=700&h=900&fit=crop&auto=format",
+      "cat": "STUDENT LIFE",
+      "title": "Studio Life",
+      "w": 1,
+      "h": 1
+    },
+    {
+      "id": "19",
+      "src": "https://images.unsplash.com/photo-1753162658307-a2fdbb4c8a67?w=900&h=700&fit=crop&auto=format",
+      "cat": "STUDIO",
+      "title": "Collaboration",
+      "w": 2,
+      "h": 1
+    },
+    {
+      "id": "20",
+      "src": "https://images.unsplash.com/photo-1457972657980-4c9fddebec8d?w=700&h=500&fit=crop&auto=format",
+      "cat": "BEHIND THE SCENES",
+      "title": "The Details",
+      "w": 1,
+      "h": 1
+    },
+    {
+      "id": "21",
+      "src": "https://images.unsplash.com/photo-1613909671501-f9678ffc1d33?w=900&h=1200&fit=crop&auto=format",
+      "cat": "FASHION",
+      "title": "Editorial Shoot",
+      "w": 1,
+      "h": 2
+    },
+    {
+      "id": "22",
+      "src": "https://images.unsplash.com/photo-1627117204847-ec306fe712bb?w=1400&h=900&fit=crop&auto=format",
+      "cat": "STUDENT LIFE",
+      "title": "Inspiration Tour",
+      "w": 2,
+      "h": 1
+    }
+  ],
+  "studentWorks": [
+    {
+      "slug": "contemporary-silhouettes",
+      "num": "01",
+      "title": "Contemporary Silhouettes",
+      "student": "Anisha Gurung",
+      "course": "Professional Fashion Design",
+      "category": "FASHION DESIGN / COUTURE",
+      "image": "https://images.unsplash.com/photo-1653152707179-125e4e184a0b?w=900&h=1200&fit=crop&auto=format",
+      "heroImage": "https://images.unsplash.com/photo-1653152707179-125e4e184a0b?w=900&h=1200&fit=crop&auto=format",
+      "concept": "An exploration of how traditional Nepali silhouettes can be deconstructed and rebuilt for contemporary wearers.",
+      "inspiration": "Inspired by the architectural forms of Newari temples and the flowing lines of traditional dresses, interpreted through a modern structural lens.",
+      "images": [
+        "https://images.unsplash.com/photo-1653152707179-125e4e184a0b?w=900&h=1200&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1557777586-f6682739fcf3?w=700&h=900&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1672642919597-aaa50a2d328a?w=700&h=500&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1626784579980-db39c1a13aa9?w=700&h=900&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1464699908537-0954e50791ee?w=900&h=600&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1740319256347-0cf3d86f7af8?w=700&h=500&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1659522761084-79196b64abe4?w=900&h=1200&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1457972657980-4c9fddebec8d?w=700&h=500&fit=crop&auto=format"
+      ]
+    },
+    {
+      "slug": "reimagining-dhaka",
+      "num": "02",
+      "title": "Reimagining Dhaka Fabrics",
+      "student": "Priya Shrestha",
+      "course": "Couture & Advanced Design",
+      "category": "TEXTILE & CONTEMPORARY WEAR",
+      "image": "https://images.unsplash.com/photo-1672642919597-aaa50a2d328a?w=700&h=500&fit=crop&auto=format",
+      "heroImage": "https://images.unsplash.com/photo-1672642919597-aaa50a2d328a?w=700&h=500&fit=crop&auto=format",
+      "concept": "Dhaka fabric — Nepal's most celebrated handwoven textile — reinterpreted as a contemporary fashion statement.",
+      "inspiration": "Traditional Dhaka weave patterns served as the starting point. The goal was to retain cultural identity while pushing the fabric into new contexts.",
+      "images": [
+        "https://images.unsplash.com/photo-1672642919597-aaa50a2d328a?w=700&h=500&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1731504799594-d396af7e9920?w=700&h=500&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1605289355680-75fb41239154?w=1200&h=700&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1627117204847-ec306fe712bb?w=1400&h=900&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1557777586-f6682739fcf3?w=700&h=900&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1664515226058-03952a19bd76?w=900&h=1200&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1740319256347-0cf3d86f7af8?w=700&h=500&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1457972657980-4c9fddebec8d?w=700&h=500&fit=crop&auto=format"
+      ]
+    },
+    {
+      "slug": "monochrome-architecture",
+      "num": "03",
+      "title": "Monochrome Architecture",
+      "student": "Ritu Karmacharya",
+      "course": "Couture & Advanced Design",
+      "category": "STRUCTURAL TAILORING",
+      "image": "https://images.unsplash.com/photo-1575354196644-9de51010f481?w=900&h=1200&fit=crop&auto=format",
+      "heroImage": "https://images.unsplash.com/photo-1568251188392-ae32f898cb3b?w=900&h=1200&fit=crop&auto=format",
+      "concept": "A study in volume, proportion and absence of color — exploring how black garments can carry strong architectural presence.",
+      "inspiration": "Inspired by brutalist architecture and the structural vocabulary of construction and concrete.",
+      "images": [
+        "https://images.unsplash.com/photo-1575354196644-9de51010f481?w=900&h=1200&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1568251188392-ae32f898cb3b?w=900&h=1200&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1715852700550-6436320162e6?w=700&h=1000&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1557777586-f6682739fcf3?w=700&h=900&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1457972657980-4c9fddebec8d?w=700&h=500&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1464699908537-0954e50791ee?w=900&h=600&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1626784579980-db39c1a13aa9?w=700&h=900&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1718871729636-887b3d2359ae?w=700&h=1000&fit=crop&auto=format"
+      ]
+    },
+    {
+      "slug": "thread-and-identity",
+      "num": "04",
+      "title": "Thread & Identity",
+      "student": "Maya Thapa",
+      "course": "Textile & Embroidery",
+      "category": "EMBROIDERY & SURFACE DESIGN",
+      "image": "https://images.unsplash.com/photo-1740319256347-0cf3d86f7af8?w=700&h=500&fit=crop&auto=format",
+      "heroImage": "https://images.unsplash.com/photo-1740319256347-0cf3d86f7af8?w=700&h=500&fit=crop&auto=format",
+      "concept": "An embroidery series exploring personal and cultural identity through the language of stitch and surface.",
+      "inspiration": "Inspired by grandmother's hands — the invisible labor of needlework and the stories embedded in traditional Nepali embroidery.",
+      "images": [
+        "https://images.unsplash.com/photo-1740319256347-0cf3d86f7af8?w=700&h=500&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1672642919597-aaa50a2d328a?w=700&h=500&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1731504799594-d396af7e9920?w=700&h=500&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1457972657980-4c9fddebec8d?w=700&h=500&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1605289355680-75fb41239154?w=1200&h=700&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1627117204847-ec306fe712bb?w=1400&h=900&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1672642919597-aaa50a2d328a?w=700&h=500&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1557777586-f6682739fcf3?w=700&h=900&fit=crop&auto=format"
+      ]
+    },
+    {
+      "slug": "the-drape-study",
+      "num": "05",
+      "title": "The Drape Study",
+      "student": "Sabina Pradhan",
+      "course": "Pattern Making & Draping",
+      "category": "DRAPING & CONSTRUCTION",
+      "image": "https://images.unsplash.com/photo-1626784579980-db39c1a13aa9?w=700&h=900&fit=crop&auto=format",
+      "heroImage": "https://images.unsplash.com/photo-1673201229733-69d19c5c4a87?w=900&h=700&fit=crop&auto=format",
+      "concept": "A series of draped pieces exploring how a single length of fabric can be transformed into multiple forms without cutting.",
+      "inspiration": "Influenced by the way traditional saree and other draped garments carry dignity and fluidity simultaneously.",
+      "images": [
+        "https://images.unsplash.com/photo-1626784579980-db39c1a13aa9?w=700&h=900&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1673201229733-69d19c5c4a87?w=900&h=700&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1699570046899-dcd5bb4c803d?w=700&h=900&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1464699908537-0954e50791ee?w=900&h=600&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1457972657980-4c9fddebec8d?w=700&h=500&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1659522761084-79196b64abe4?w=900&h=1200&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1672642919597-aaa50a2d328a?w=700&h=500&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1606501126768-b78d4569d3f9?w=900&h=700&fit=crop&auto=format"
+      ]
+    },
+    {
+      "slug": "nepali-silhouette",
+      "num": "06",
+      "title": "Nepali Silhouette",
+      "student": "Kavita Rai",
+      "course": "Foundation in Fashion Design",
+      "category": "HERITAGE REINTERPRETATION",
+      "image": "https://images.unsplash.com/photo-1664515226058-03952a19bd76?w=900&h=1200&fit=crop&auto=format",
+      "heroImage": "https://images.unsplash.com/photo-1664515226058-03952a19bd76?w=900&h=1200&fit=crop&auto=format",
+      "concept": "A foundation project exploring how Nepali cultural dress codes can inform a contemporary wardrobe.",
+      "inspiration": "Research into Rana-era fashion, traditional festival dress and the intersection of modernity and heritage in Pokhara.",
+      "images": [
+        "https://images.unsplash.com/photo-1664515226058-03952a19bd76?w=900&h=1200&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1605289355680-75fb41239154?w=1200&h=700&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1627117204847-ec306fe712bb?w=1400&h=900&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1557777586-f6682739fcf3?w=700&h=900&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1731504799594-d396af7e9920?w=700&h=500&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1613909671501-f9678ffc1d33?w=900&h=1200&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1740319256347-0cf3d86f7af8?w=700&h=500&fit=crop&auto=format",
+        "https://images.unsplash.com/photo-1586447795212-b8ea5253ac2c?w=700&h=900&fit=crop&auto=format"
+      ]
+    }
+  ],
+  "staff": [
+    {
+      "id": "1",
+      "name": "Ajita",
+      "email": "ajita@aaujar.com",
+      "phone": "+977 9800000000",
+      "role": "Admin",
+      "jobTitle": "Founder & Creative Director",
+      "status": "Active",
+      "avatar": ""
+    },
+    {
+      "id": "2",
+      "name": "Maya Gurung",
+      "email": "maya@aaujar.com",
+      "phone": "+977 9800000001",
+      "role": "Staff",
+      "jobTitle": "Studio Coordinator",
+      "status": "Active",
+      "avatar": ""
+    },
+    {
+      "id": "3",
+      "name": "Ritu Thapa",
+      "email": "ritu@aaujar.com",
+      "phone": "+977 9800000002",
+      "role": "Staff",
+      "jobTitle": "Admissions Coordinator",
+      "status": "Active",
+      "avatar": ""
+    }
+  ],
+  "productCategories": ["READY TO WEAR", "EVENING WEAR", "FESTIVE WEAR", "COUTURE", "HERITAGE EDIT"],
+  "galleryCategories": ["STUDIO", "RUNWAY", "WORKSHOPS", "STUDENT LIFE", "FASHION", "BEHIND THE SCENES"]
+}
