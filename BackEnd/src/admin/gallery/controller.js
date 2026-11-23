@@ -1,5 +1,6 @@
 import { createCrudHandlers } from "../crud.js";
 import GalleryItem from "./model.js";
+import { recordContentEvent } from "../digest/event.js";
 
 export const {
   list: listGalleryAdmin,
@@ -12,4 +13,5 @@ export const {
   label: "Gallery item",
   required: ["src", "cat", "title"],
   sort: { order: 1, createdAt: -1 },
+  onCreated: item => recordContentEvent("New gallery image", item.title, "/gallery"),
 });

@@ -4,6 +4,7 @@ import express from "express";
 import { connectDB } from "./src/utils/db.js";
 import publicRoutes from "./src/public/route.js";
 import adminRoutes from "./src/admin/route.js";
+import digestRoutes from "./src/admin/digest/route.js";
 import { errorHandler } from "./src/middleware/errorHandler.js";
 import { protect } from "./src/middleware/auth.js";
 
@@ -45,6 +46,7 @@ app.use(
 );
 app.use(express.json());
 
+app.use("/api/digest", digestRoutes);
 app.use("/api", publicRoutes);
 app.use("/admin", protect, adminRoutes);
 app.use(errorHandler);

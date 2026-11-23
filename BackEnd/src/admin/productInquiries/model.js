@@ -1,6 +1,11 @@
 import mongoose from "mongoose";
 
 const productInquirySchema = new mongoose.Schema({
+  source: {
+    type: String,
+    enum: ["shop", "contact", "admission"],
+    default: "shop",
+  },
   productId: { type: String, trim: true },
   productName: { type: String, required: true, trim: true },
   size: { type: String, trim: true },

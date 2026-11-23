@@ -71,6 +71,8 @@ Purpose: working notes for this project — decisions, session history, current 
 52. Committed and pushed `07b6542` (durable inquiry replay protection + smoke tests); Render auto-deployed within ~15s and the live `pnpm test:smoke` passed 13/13. Working tree was clean.
 53. Flagged a real blocker: Resend's `onboarding@resend.dev` sender only delivers to the account owner, so confirmation emails to real visitors would 403. Needs a verified Resend domain plus `EMAIL_FROM` in Render.
 54. Implemented the agreed "honest cache" frontend approach: `DEMO_DATA_ENABLED` (`MODE !== "production"` or `VITE_DEMO_DATA=1`) gates all hardcoded demo defaults, `aaujar-cache-saved-at` timestamps successful syncs, `SyncStatusContext` plus `DataStatusBanner` show stale/empty states when the API fails, and admin writes now hit the API before updating localStorage (settings, staff, inquiry/subscriber status and deletes now throw on failure). Verified the production bundle contains no sample products while a `development`-mode build still does; typecheck/build/dev-server checks pass.
+55. Added branded email infrastructure and lifecycle notifications. `BackEnd/src/utils/emailTemplate.js` renders inline-CSS AAUJAR-styled HTML plus plain text for every existing email. Confirmed enquiries now notify `OWNER_EMAIL`; admin status changes to Reviewed/Completed/Cancelled email the customer. Content events are recorded when products, gallery images or student-work images are added, and `POST /api/digest/send` sends one daily digest to active confirmed subscribers with a signed unsubscribe link. GitHub Action `.github/workflows/content-digest.yml` calls it daily; requires `DIGEST_SECRET` in Render and GitHub Actions. Contributor-inboxes are capped by `MAX_DIGEST_RECIPIENTS` (default 80) to stay under Resend's 100/day account-wide limit. `source` is now stored on inquiry records for owner-email labels.
+56. User chose admin-managed Courses + Journal as the final task of the next section; plan recorded in the to-do list below. Client pages must look unchanged — only the data source changes.
 
 ## Deployment plan (chosen 23 Nov 2026)
 
@@ -97,6 +99,7 @@ Purpose: working notes for this project — decisions, session history, current 
 - Live deployment: frontend `https://aaujar.pages.dev`, API `https://aaujar-api.onrender.com`. CORS allows the Pages origin; keep-alive pings `/api/health` every 10 minutes via GitHub Actions. Custom domain not connected yet.
 - `pnpm test:smoke` runs 13 HTTP checks; `pnpm test:smoke -- --deep` runs 28 checks including DB-backed opt-in flows and cleans up its records. For local runs start the API with `PORT=3001` (the `.env` default is `3000`); disable `RESEND_API_KEY`/SMTP to avoid sending test email.
 - Both public enquiry types are double opt-in: POST sends a 30-minute signed confirmation link, `/api/inquiries/confirm` writes the record, and `tokenJti` prevents replay across restarts. Subscriptions also remain Pending until confirmed.
+- All outbound email uses one inline-CSS AAUJAR template with a plain-text fallback. Enquiry confirmations trigger owner alerts after the customer confirms; admin status changes to Reviewed/Completed/Cancelled email the customer; `POST /api/digest/send` sends a capped daily content digest to active subscribers and accepts both old hashed and new signed unsubscribe tokens.
 
 ## Commands
 
@@ -123,6 +126,15 @@ Purpose: working notes for this project — decisions, session history, current 
 - [x] Removed the now-empty `src/imports/` directory.
 - [x] Initialize git and commit a clean baseline; pushed as `798563b` to private `AnkitAleMgr/aaujar-community`.
 
+### Next section — final task
+- [ ] Admin-managed Courses + Journal. Keep all client JSX/styles unchanged; replace only the hardcoded imports in `Courses.tsx`, `CourseDetail.tsx`, `Journal.tsx` and `JournalDetail.tsx` with `useSiteData()`.
+  - Backend: add `courses` and `articles` feature folders (model/controller/route) using `createCrudHandlers`; fields mirror the current shapes in `FrontEnd/src/shared/data/data.ts:62` and `FrontEnd/src/shared/data/data.ts:400`.
+  - Public reads: `/api/courses`, `/api/courses/:slug`, `/api/articles`, `/api/articles/:slug`.
+  - Add a one-time seed script so current hardcoded courses/articles move into MongoDB; production must not be empty.
+  - Frontend: add cache-backed modules, hydrate in `sync.ts`, expose through `SiteDataContext`, then switch the four client pages to context data.
+  - Admin: add `CoursesView` and `JournalView` with existing modal/image-upload/add-remove-row patterns; allow slug, images, order, sections and featured article edits.
+  - Fix `FrontEnd/src/client/pages/Journal.tsx:12`: featured article uses a non-null assertion; add a fallback so admin changes cannot break the page.
+
 ### Foundations
 - [x] Create the separate `BackEnd/` app with its own `package.json`/lockfile and dependencies.
 - [x] Moved the site into `FrontEnd/` with root forwarding scripts; preview still works.
@@ -146,5 +158,7 @@ Purpose: working notes for this project — decisions, session history, current 
 - [x] Add form honeypots.
 - [x] Add an e2e smoke script (`pnpm test:smoke`, `--deep` for opt-in flows); keep build and typecheck green after every change.
 - [x] Deployment: live on Cloudflare Pages + Render free with Resend email and GitHub keep-alive; smoke-tested.
+- [ ] Add `DIGEST_SECRET` to Render and the same value as a GitHub Actions secret (optionally set `DIGEST_URL` variable and `MAX_DIGEST_RECIPIENTS` in Render), then run the digest workflow manually once to verify it.
 - [ ] Verify a sending domain in Resend and set `EMAIL_FROM` in Render; `onboarding@resend.dev` cannot email real visitors, so enquiry/subscription confirmations currently fail for them.
+- [ ] After the sending domain is live, send real confirmation, owner-alert, status-change and digest emails to non-owner inboxes and check the branded layout in Gmail/Apple Mail.
 - [ ] Connect `aaujar.com`: add the Cloudflare Pages CNAME at Spaceship (or move nameservers to Cloudflare), add the custom domain in Pages, then verify the existing `https://aaujar.com` canonical and update `SITE_URL`/`CLIENT_URL`/`CORS_ORIGINS` in Render if the public origin changes.

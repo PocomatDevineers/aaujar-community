@@ -1,5 +1,6 @@
 import Product from "./model.js";
 import { validId } from "../../utils/ids.js";
+import { recordContentEvent } from "../digest/event.js";
 
 export { listProducts, getProduct } from "../../public/controller.js";
 
@@ -37,6 +38,7 @@ export async function createProduct(req, res) {
   }
   try {
     const product = await Product.create(req.body);
+    await recordContentEvent("New product", product.name, "/shop");
     return res.status(201).json({ status: true, data: product });
   } catch (error) {
     return duplicateSku(error, res) || Promise.reject(error);

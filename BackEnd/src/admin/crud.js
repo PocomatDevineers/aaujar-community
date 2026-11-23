@@ -1,6 +1,14 @@
 import { validId } from "../utils/ids.js";
 
-export function createCrudHandlers({ Model, label, required = [], unique = {}, sort = { createdAt: -1 } }) {
+export function createCrudHandlers({
+  Model,
+  label,
+  required = [],
+  unique = {},
+  sort = { createdAt: -1 },
+  onCreated = null,
+  onUpdated = null,
+}) {
   const notFound = res => res.status(404).json({ status: false, message: `${label} not found.` });
 
   const badRequest = (res, errors) => res.status(400).json({
@@ -43,6 +51,7 @@ export function createCrudHandlers({ Model, label, required = [], unique = {}, s
       if (Object.keys(errors).length) return badRequest(res, errors);
       try {
         const item = await Model.create(req.body);
+        if (onCreated) await onCreated(item, req);
         return res.status(201).json({ status: true, data: item });
       } catch (error) {
         return duplicate(error, res) || Promise.reject(error);
@@ -54,11 +63,14 @@ export function createCrudHandlers({ Model, label, required = [], unique = {}, s
       const errors = validate(req.body, true);
       if (Object.keys(errors).length) return badRequest(res, errors);
       try {
+        const before = await Model.findById(req.params.id).lean();
+        if (!before) return notFound(res);
         const item = await Model.findByIdAndUpdate(req.params.id, req.body, {
           returnDocument: "after",
           runValidators: true,
         }).lean();
         if (!item) return notFound(res);
+        if (onUpdated) await onUpdated(before, item, req);
         return res.json({ status: true, data: item });
       } catch (error) {
         return duplicate(error, res) || Promise.reject(error);

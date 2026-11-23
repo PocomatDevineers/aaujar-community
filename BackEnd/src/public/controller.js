@@ -11,9 +11,12 @@ import Subscriber from "../admin/subscribers/model.js";
 import { validId } from "../utils/ids.js";
 import { escapeRegex } from "../utils/search.js";
 import {
+  sendEmailQuietly,
   sendInquiryConfirmationEmail,
+  sendOwnerInquiryEmail,
   sendSubscriptionConfirmationEmail,
 } from "../utils/email.js";
+import { verifyMailingUnsubscribeToken } from "../utils/mailingToken.js";
 
 const SUBSCRIPTION_TOKEN_MS = 7 * 24 * 60 * 60 * 1000;
 const INQUIRY_SOURCES = {
@@ -149,7 +152,9 @@ export async function createProductInquiry(req, res) {
   if (Object.keys(errors).length) return invalid(res, errors);
 
   const email = text(req.body.email).toLowerCase();
+  const source = inquirySource(req.body.source);
   const payload = {
+    source,
     productId: text(req.body.productId),
     productName: text(req.body.productName),
     size: text(req.body.size),
@@ -159,11 +164,7 @@ export async function createProductInquiry(req, res) {
     quantity: Math.max(1, Number(req.body.quantity) || 1),
     message: text(req.body.message),
   };
-  const token = signInquiryConfirmation(
-    "product",
-    inquirySource(req.body.source),
-    payload,
-  );
+  const token = signInquiryConfirmation("product", source, payload);
 
   await sendInquiryConfirmationEmail(email, token, apiUrlFromRequest(req));
   res.json({ status: true, data: { email }, result: "confirmation_sent" });
@@ -174,7 +175,9 @@ export async function createGeneralInquiry(req, res) {
   if (Object.keys(errors).length) return invalid(res, errors);
 
   const email = text(req.body.email).toLowerCase();
+  const source = inquirySource(req.body.source);
   const payload = {
+    source,
     name: text(req.body.name),
     email,
     phone: text(req.body.phone),
@@ -185,11 +188,7 @@ export async function createGeneralInquiry(req, res) {
     motivation: text(req.body.motivation),
     message: text(req.body.message),
   };
-  const token = signInquiryConfirmation(
-    "general",
-    inquirySource(req.body.source),
-    payload,
-  );
+  const token = signInquiryConfirmation("general", source, payload);
 
   await sendInquiryConfirmationEmail(email, token, apiUrlFromRequest(req));
   res.json({ status: true, data: { email }, result: "confirmation_sent" });
@@ -212,7 +211,10 @@ export async function confirmInquiry(req, res) {
       return redirectInquiry(res, source, "invalid");
     }
 
-    await Model.create({ ...decoded.payload, tokenJti: decoded.jti });
+    const inquiry = await Model.create({ ...decoded.payload, tokenJti: decoded.jti });
+    await sendEmailQuietly(() =>
+      sendOwnerInquiryEmail(inquiry, decoded.kind === "product" ? "shop" : source),
+    );
 
     return redirectInquiry(res, source, "confirmed");
   } catch {
@@ -286,9 +288,14 @@ export async function confirmSubscription(req, res) {
 
 export async function unsubscribeSubscription(req, res) {
   const token = String(req.query.token || "");
-  const subscriber = token
+  let subscriber = token
     ? await Subscriber.findOne({ unsubscribeTokenHash: tokenHash(token) })
     : null;
+
+  if (!subscriber && token) {
+    const subscriberId = verifyMailingUnsubscribeToken(token);
+    if (subscriberId) subscriber = await Subscriber.findById(subscriberId);
+  }
 
   if (!subscriber || !["Pending", "Active"].includes(subscriber.status)) {
     return redirectWithStatus(res, "link-invalid");
