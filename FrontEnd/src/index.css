@@ -3571,6 +3571,17 @@ footer p {
   color: var(--muted-brown) !important;
 }
 
+.data-status-banner {
+  padding: 10px 20px !important;
+  background: var(--burgundy) !important;
+  color: var(--warm-white) !important;
+  font-family: "DM Sans", sans-serif !important;
+  font-size: 0.75rem !important;
+  line-height: 1.5 !important;
+  letter-spacing: 0.08em !important;
+  text-align: center !important;
+}
+
 :focus-visible {
   outline: 2px solid var(--muted-brown);
   outline-offset: 2px;

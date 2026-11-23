@@ -59,9 +59,8 @@ export function fromApiBusinessSettings(
   }
 }
 
-export function storeBusinessSettings(settings: BusinessSettings) {
-  setCachedBusinessSettings(settings)
-  return apiPatch("/admin/settings", {
+export async function storeBusinessSettings(settings: BusinessSettings) {
+  await apiPatch("/admin/settings", {
     name: settings.name,
     tagline: settings.tagline,
     email: settings.email,
@@ -71,5 +70,6 @@ export function storeBusinessSettings(settings: BusinessSettings) {
     facebook: settings.facebook,
     currency: settings.currency,
     logo: settings.logo,
-  }).catch((error) => console.error("Settings sync failed:", error.message))
+  })
+  setCachedBusinessSettings(settings)
 }

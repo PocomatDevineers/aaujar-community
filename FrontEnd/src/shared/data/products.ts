@@ -1,5 +1,6 @@
 import { I } from "@/shared/data/data"
 import { apiDelete, apiPatch, apiPost } from "@/shared/utils/api"
+import { DEMO_DATA_ENABLED } from "@/shared/utils/demoData"
 
 const U = "https://images.unsplash.com/photo-"
 const STORAGE_KEY = "aaujar-admin-products"
@@ -158,10 +159,10 @@ export function setCachedProducts(products: Product[]) {
 export function getStoredProducts(): Product[] {
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
-    if (!stored) return DEFAULT_PRODUCTS
+    if (!stored) return DEMO_DATA_ENABLED ? DEFAULT_PRODUCTS : []
 
     const products: Product[] = JSON.parse(stored)
-    if (!localStorage.getItem(DEMO_PRODUCTS_MIGRATION_KEY)) {
+    if (DEMO_DATA_ENABLED && !localStorage.getItem(DEMO_PRODUCTS_MIGRATION_KEY)) {
       const demoProducts = DEFAULT_PRODUCTS.filter(
         (product) => product.id === "9" || product.id === "10",
       )
@@ -177,7 +178,7 @@ export function getStoredProducts(): Product[] {
     }
     return products
   } catch {
-    return DEFAULT_PRODUCTS
+    return DEMO_DATA_ENABLED ? DEFAULT_PRODUCTS : []
   }
 }
 

@@ -1,5 +1,6 @@
 import { PROJECTS } from "@/shared/data/data"
 import { apiDelete, apiPatch, apiPost } from "@/shared/utils/api"
+import { DEMO_DATA_ENABLED } from "@/shared/utils/demoData"
 
 const STORAGE_KEY = "aaujar-student-work-groups"
 
@@ -26,9 +27,9 @@ export function setCachedStudentWorks(groups: StudentWorkGroup[]) {
 export function getStudentWorks(): StudentWorkGroup[] {
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
-    return stored ? JSON.parse(stored) : DEFAULT_STUDENT_WORKS
+    return stored ? JSON.parse(stored) : DEMO_DATA_ENABLED ? DEFAULT_STUDENT_WORKS : []
   } catch {
-    return DEFAULT_STUDENT_WORKS
+    return DEMO_DATA_ENABLED ? DEFAULT_STUDENT_WORKS : []
   }
 }
 

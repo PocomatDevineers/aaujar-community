@@ -11,11 +11,8 @@ import {
   useRef,
 } from "react"
 import { apiPatch, uploadImage } from "@/shared/utils/api"
-import {
-  DEFAULT_PRODUCTS,
-  storeProducts,
-  type Product,
-} from "@/shared/data/products"
+import { I } from "@/shared/data/data"
+import { storeProducts, type Product } from "@/shared/data/products"
 import {
   storeBusinessSettings,
   type BusinessSettings,
@@ -923,7 +920,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     const product: Product = {
       ...productDraft,
       id: productDraft.id ?? String(Date.now()),
-      image: productDraft.image || DEFAULT_PRODUCTS[0].image,
+      image: productDraft.image || I.modelWhite,
       sizes: productDraft.sizes
         .split(",")
         .map((size) => size.trim().toUpperCase())
@@ -1106,13 +1103,13 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       } catch {
         setFieldError(
           "settingsForm",
-          "Settings could not be saved. Try a smaller logo and submit again.",
+          "Settings could not be saved. Check your connection and try again.",
         )
         setAdminFeedback({
           status: "error",
           title: "Settings could not be saved.",
           message:
-            "The logo may be too large for browser storage. Try a smaller file and submit again.",
+            "The server did not confirm the change. Check your connection and try again.",
         })
       }
     })
@@ -1367,28 +1364,20 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     if (!inquiryDetail) return
     return runAction("changeInquiryStatus", async () => {
       try {
-        setInquiryDetail({ ...inquiryDetail, status })
         if (inquiryDetail.source === "product") {
-          const { next, sync } = updateProductInquiryStatus(
+          const next = await updateProductInquiryStatus(
             inquiryDetail.id,
             status,
           )
           setProductInquiries(next)
-          await sync
         } else {
-          const { sync } = updateGeneralInquiryStatus(
+          const next = await updateGeneralInquiryStatus(
             inquiryDetail.id,
             status,
           )
-          setGeneralInquiries((current) =>
-            current.map((inquiry) =>
-              inquiry.id === inquiryDetail.id
-                ? { ...inquiry, status }
-                : inquiry,
-            ),
-          )
-          await sync
+          setGeneralInquiries(next)
         }
+        setInquiryDetail({ ...inquiryDetail, status })
         setAdminFeedback({
           status: "success",
           title: "Inquiry status updated.",
@@ -1408,15 +1397,11 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     return runAction("deleteInquiry", async () => {
       try {
         if (detail.source === "product") {
-          const { next, sync } = deleteProductInquiry(detail.id)
+          const next = await deleteProductInquiry(detail.id)
           setProductInquiries(next)
-          await sync
         } else {
-          const { sync } = deleteGeneralInquiry(detail.id)
-          setGeneralInquiries((current) =>
-            current.filter((inquiry) => inquiry.id !== detail.id),
-          )
-          await sync
+          const next = await deleteGeneralInquiry(detail.id)
+          setGeneralInquiries(next)
         }
         setInquiryDetail(null)
         setAdminFeedback({
@@ -1512,9 +1497,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   ) => {
     return runAction("changeSubscriberStatus", async () => {
       try {
-        const { next, sync } = updateSubscriberStatus(subscriber.id, status)
+        const next = await updateSubscriberStatus(subscriber.id, status)
         setSubscribers(next)
-        await sync
         setAdminFeedback({
           status: "success",
           title: "Subscriber status updated.",
@@ -1533,9 +1517,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const removeSubscriber = (subscriber: Subscriber) => {
     return runAction("removeSubscriber", async () => {
       try {
-        const { next, sync } = deleteSubscriber(subscriber.id)
+        const next = await deleteSubscriber(subscriber.id)
         setSubscribers(next)
-        await sync
         setAdminFeedback({
           status: "success",
           title: "Subscriber deleted.",

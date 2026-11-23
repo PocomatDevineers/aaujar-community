@@ -66,25 +66,21 @@ export async function storeProductInquiry(inquiry: ProductInquiry) {
   return { result: "confirmation_sent" }
 }
 
-export function updateProductInquiryStatus(
+export async function updateProductInquiryStatus(
   id: string,
   status: ProductInquiry["status"],
 ) {
+  await apiPatch(`/admin/product-inquiries/${id}`, { status })
   const next = getProductInquiries().map((inquiry) =>
     inquiry.id === id ? { ...inquiry, status } : inquiry,
   )
   setCachedProductInquiries(next)
-  const sync = apiPatch(`/admin/product-inquiries/${id}`, { status }).catch(
-    (error) => console.error("Inquiry update failed:", error.message),
-  )
-  return { next, sync }
+  return next
 }
 
-export function deleteProductInquiry(id: string) {
+export async function deleteProductInquiry(id: string) {
+  await apiDelete(`/admin/product-inquiries/${id}`)
   const next = getProductInquiries().filter((inquiry) => inquiry.id !== id)
   setCachedProductInquiries(next)
-  const sync = apiDelete(`/admin/product-inquiries/${id}`).catch((error) =>
-    console.error("Inquiry delete failed:", error.message),
-  )
-  return { next, sync }
+  return next
 }

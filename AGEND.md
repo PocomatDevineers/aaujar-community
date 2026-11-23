@@ -68,6 +68,9 @@ Purpose: working notes for this project — decisions, session history, current 
 49. Added double opt-in product/general enquiries (`ac2098e`): public POSTs now send a signed 30-minute confirmation JWT instead of saving immediately; `/api/inquiries/confirm` creates the record and redirects to the source page with `?inquiry=confirmed|invalid`, and all three enquiry forms show a check-your-inbox state.
 50. Restarted the local API and verified both opt-in flows with email providers disabled: confirmation emails were not sent, records were only created after confirmation, redirects/replay/expiry/subscription/rate-limit all passed. Replaced the in-memory replay `Set` with a durable `tokenJti` field on both inquiry models and a database replay check. Added `BackEnd/scripts/smoke-test.js` and `pnpm test:smoke` (13 HTTP checks) plus `--deep` (28 checks including DB-backed opt-in flows with cleanup); all pass.
 51. Checked the custom domain: `aaujar.com` still uses Spaceship nameservers with no A/CNAME and does not answer HTTPS, while the deployed canonical already points to `https://aaujar.com`. Connecting it needs user DNS/host action.
+52. Committed and pushed `07b6542` (durable inquiry replay protection + smoke tests); Render auto-deployed within ~15s and the live `pnpm test:smoke` passed 13/13. Working tree was clean.
+53. Flagged a real blocker: Resend's `onboarding@resend.dev` sender only delivers to the account owner, so confirmation emails to real visitors would 403. Needs a verified Resend domain plus `EMAIL_FROM` in Render.
+54. Implemented the agreed "honest cache" frontend approach: `DEMO_DATA_ENABLED` (`MODE !== "production"` or `VITE_DEMO_DATA=1`) gates all hardcoded demo defaults, `aaujar-cache-saved-at` timestamps successful syncs, `SyncStatusContext` plus `DataStatusBanner` show stale/empty states when the API fails, and admin writes now hit the API before updating localStorage (settings, staff, inquiry/subscriber status and deletes now throw on failure). Verified the production bundle contains no sample products while a `development`-mode build still does; typecheck/build/dev-server checks pass.
 
 ## Deployment plan (chosen 23 Nov 2026)
 
@@ -85,7 +88,8 @@ Purpose: working notes for this project — decisions, session history, current 
 - `BackEnd/` dependencies installed; backend JS syntax checks and module loading pass.
 - `BackEnd/.env` contains the user's MongoDB Atlas URI (database `Aaujar`) and is gitignored. The API runs on port 3001; frontend dev server runs on port 8444.
 - Working API endpoints: `/api/health`, `/api/products`, `/api/categories`, `/api/gallery`, `/api/student-works`, `/api/student-works/:slug`, `/api/settings`, public POSTs for inquiries/subscribers, auth endpoints, plus admin CRUD for products, categories, gallery, student works, settings, staff, inquiries and subscribers.
-- Frontend uses the API through `FrontEnd/src/shared/utils/api.ts` and `FrontEnd/src/shared/utils/sync.ts`; localStorage is now a cache/fallback. All `/admin` routes require a Bearer token; admin login uses the API.
+- Frontend uses the API through `FrontEnd/src/shared/utils/api.ts` and `FrontEnd/src/shared/utils/sync.ts`; localStorage is now a timestamped cache. All `/admin` routes require a Bearer token; admin login uses the API.
+- Production builds do not contain the hardcoded demo products/gallery/staff/category defaults; they load only in dev/preview (`VITE_DEMO_DATA=1` can force them). When the API fails, `DataStatusBanner` tells users whether they are seeing dated cached content or no live content. Admin saves update the cache only after the API confirms them.
 - Deployment config: frontend reads `VITE_API_BASE` (fallback `http://localhost:3001`), backend reads `CLIENT_URL`/`CORS_ORIGINS`, and the HTML CSP/canonical are injected from `VITE_API_BASE` plus `.figma/make/site.json`. Chosen hosts: Cloudflare Pages (frontend), Render free (API), Resend (email); see Deployment plan above.
 - Auth and staff directory are merged into `AdminUser`; `Staff` collection is gone. New staff accounts get a generated temporary password shown once in the admin UI.
 - Bootstrap admin credentials were removed from `.env`; the password exists only as a bcrypt hash in `AdminUser`. Add them back temporarily to rerun `seed:admin`.
@@ -142,4 +146,5 @@ Purpose: working notes for this project — decisions, session history, current 
 - [x] Add form honeypots.
 - [x] Add an e2e smoke script (`pnpm test:smoke`, `--deep` for opt-in flows); keep build and typecheck green after every change.
 - [x] Deployment: live on Cloudflare Pages + Render free with Resend email and GitHub keep-alive; smoke-tested.
+- [ ] Verify a sending domain in Resend and set `EMAIL_FROM` in Render; `onboarding@resend.dev` cannot email real visitors, so enquiry/subscription confirmations currently fail for them.
 - [ ] Connect `aaujar.com`: add the Cloudflare Pages CNAME at Spaceship (or move nameservers to Cloudflare), add the custom domain in Pages, then verify the existing `https://aaujar.com` canonical and update `SITE_URL`/`CLIENT_URL`/`CORS_ORIGINS` in Render if the public origin changes.

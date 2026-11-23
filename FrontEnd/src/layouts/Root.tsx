@@ -3,6 +3,7 @@ import { Suspense, useEffect, useState } from "react"
 import Nav from "@/client/components/Nav"
 import Footer from "@/client/components/Footer"
 import PageLoader from "@/shared/components/PageLoader"
+import DataStatusBanner from "@/shared/components/DataStatusBanner"
 import { useRouteMeta } from "@/shared/hooks/useRouteMeta"
 
 export default function Root() {
@@ -23,9 +24,12 @@ export default function Root() {
 
   if (pathname.startsWith("/admin")) {
     return (
-      <Suspense fallback={<PageLoader />}>
-        <Outlet />
-      </Suspense>
+      <>
+        <DataStatusBanner />
+        <Suspense fallback={<PageLoader />}>
+          <Outlet />
+        </Suspense>
+      </>
     )
   }
 
@@ -38,6 +42,7 @@ export default function Root() {
       }
       style={{ minHeight: "100vh", background: "var(--ivory)" }}
     >
+      <DataStatusBanner />
       <Nav theme={customerTheme} onToggleTheme={toggleCustomerTheme} />
       <main>
         <Suspense fallback={<PageLoader />}>

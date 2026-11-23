@@ -1,3 +1,5 @@
+import { DEMO_DATA_ENABLED } from "@/shared/utils/demoData"
+
 const PRODUCT_CATEGORIES_KEY = "aaujar-product-categories"
 const GALLERY_CATEGORIES_KEY = "aaujar-gallery-categories"
 
@@ -21,9 +23,9 @@ export const DEFAULT_GALLERY_CATEGORIES = [
 function getCategories(key: string, defaults: string[]) {
   try {
     const stored = localStorage.getItem(key)
-    return stored ? JSON.parse(stored) as string[] : defaults
+    return stored ? JSON.parse(stored) as string[] : DEMO_DATA_ENABLED ? defaults : []
   } catch {
-    return defaults
+    return DEMO_DATA_ENABLED ? defaults : []
   }
 }
 

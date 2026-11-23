@@ -1,4 +1,5 @@
 import { apiGet, getToken } from "@/shared/utils/api"
+import { markCacheSaved } from "@/shared/utils/cacheStatus"
 import { fromApiProduct, setCachedProducts } from "@/shared/data/products"
 import {
   fromApiGalleryItem,
@@ -28,7 +29,8 @@ import {
 
 type ListResponse = { items: Record<string, unknown>[] }
 
-export async function syncFromApi() {
+export async function syncFromApi(onResult?: (ok: boolean) => void) {
+  let synced = false
   try {
     const [products, gallery, works, settings] = await Promise.all([
       apiGet<ListResponse>("/api/products?limit=100"),
@@ -41,6 +43,8 @@ export async function syncFromApi() {
     setCachedGalleryItems(gallery.data.map(fromApiGalleryItem))
     setCachedStudentWorks(works.data.map(fromApiStudentWork))
     setCachedBusinessSettings(fromApiBusinessSettings(settings.data))
+    markCacheSaved()
+    synced = true
   } catch (error) {
     console.info(
       "Using cached content:",
@@ -48,7 +52,10 @@ export async function syncFromApi() {
     )
   }
 
-  if (!getToken()) return
+  if (!getToken()) {
+    onResult?.(synced)
+    return
+  }
 
   try {
     const [staff, productInquiries, generalInquiries, subscribers] =
@@ -69,4 +76,6 @@ export async function syncFromApi() {
       error instanceof Error ? error.message : error,
     )
   }
+
+  onResult?.(synced)
 }

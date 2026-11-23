@@ -1,4 +1,5 @@
 import { apiDelete, apiPatch, apiPost } from "@/shared/utils/api"
+import { DEMO_DATA_ENABLED } from "@/shared/utils/demoData"
 
 const STORAGE_KEY = "aaujar-admin-staff"
 
@@ -53,9 +54,9 @@ export function setCachedStaff(members: StaffMember[]) {
 export function getStaff(): StaffMember[] {
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
-    return stored ? JSON.parse(stored) : DEFAULT_STAFF
+    return stored ? JSON.parse(stored) : DEMO_DATA_ENABLED ? DEFAULT_STAFF : []
   } catch {
-    return DEFAULT_STAFF
+    return DEMO_DATA_ENABLED ? DEFAULT_STAFF : []
   }
 }
 
@@ -110,10 +111,8 @@ async function syncStaff(previous: StaffMember[], next: StaffMember[]) {
   ])
 }
 
-export function storeStaff(members: StaffMember[]) {
+export async function storeStaff(members: StaffMember[]) {
   const previous = getStaff()
+  await syncStaff(previous, members)
   setCachedStaff(members)
-  return syncStaff(previous, members).catch((error) =>
-    console.error("Staff sync failed:", error.message),
-  )
 }

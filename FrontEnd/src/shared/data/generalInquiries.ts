@@ -73,18 +73,16 @@ export async function storeGeneralInquiry(
   return { result: "confirmation_sent" }
 }
 
-export function updateGeneralInquiryStatus(
+export async function updateGeneralInquiryStatus(
   id: string,
   status: GeneralInquiry["status"],
 ) {
+  await apiPatch(`/admin/general-inquiries/${id}`, { status })
   const next = getGeneralInquiries().map((inquiry) =>
     inquiry.id === id ? { ...inquiry, status } : inquiry,
   )
   setCachedGeneralInquiries(next)
-  const sync = apiPatch(`/admin/general-inquiries/${id}`, { status }).catch(
-    (error) => console.error("Inquiry update failed:", error.message),
-  )
-  return { next, sync }
+  return next
 }
 
 export function getDeletedGeneralInquiryIds(): string[] {
@@ -96,13 +94,11 @@ export function getDeletedGeneralInquiryIds(): string[] {
   }
 }
 
-export function deleteGeneralInquiry(id: string) {
+export async function deleteGeneralInquiry(id: string) {
+  await apiDelete(`/admin/general-inquiries/${id}`)
   const next = getGeneralInquiries().filter((inquiry) => inquiry.id !== id)
   const deletedIds = [...new Set([...getDeletedGeneralInquiryIds(), id])]
   setCachedGeneralInquiries(next)
   localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(deletedIds))
-  const sync = apiDelete(`/admin/general-inquiries/${id}`).catch((error) =>
-    console.error("Inquiry delete failed:", error.message),
-  )
-  return { next, sync }
+  return next
 }

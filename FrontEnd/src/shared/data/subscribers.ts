@@ -45,25 +45,21 @@ export async function subscribeEmail(email: string) {
   return { subscribers: getSubscribers(), result }
 }
 
-export function updateSubscriberStatus(
+export async function updateSubscriberStatus(
   id: string,
   status: Subscriber["status"],
 ) {
+  await apiPatch(`/admin/subscribers/${id}`, { status })
   const next = getSubscribers().map((subscriber) =>
     subscriber.id === id ? { ...subscriber, status } : subscriber,
   )
   setCachedSubscribers(next)
-  const sync = apiPatch(`/admin/subscribers/${id}`, { status }).catch((error) =>
-    console.error("Subscriber update failed:", error.message),
-  )
-  return { next, sync }
+  return next
 }
 
-export function deleteSubscriber(id: string) {
+export async function deleteSubscriber(id: string) {
+  await apiDelete(`/admin/subscribers/${id}`)
   const next = getSubscribers().filter((subscriber) => subscriber.id !== id)
   setCachedSubscribers(next)
-  const sync = apiDelete(`/admin/subscribers/${id}`).catch((error) =>
-    console.error("Subscriber delete failed:", error.message),
-  )
-  return { next, sync }
+  return next
 }
