@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import Product from "../admin/products/model.js";
 import Category from "../admin/categories/model.js";
 import GalleryItem from "../admin/gallery/model.js";
@@ -8,6 +9,29 @@ import GeneralInquiry from "../admin/generalInquiries/model.js";
 import Subscriber from "../admin/subscribers/model.js";
 import { validId } from "../utils/ids.js";
 import { escapeRegex } from "../utils/search.js";
+import { sendSubscriptionConfirmationEmail } from "../utils/email.js";
+
+const SUBSCRIPTION_TOKEN_MS = 7 * 24 * 60 * 60 * 1000;
+
+const tokenHash = token =>
+  crypto.createHash("sha256").update(token).digest("hex");
+
+function apiUrlFromRequest(req) {
+  if (process.env.API_URL || process.env.API_BASE) {
+    return (process.env.API_URL || process.env.API_BASE).replace(/\/$/, "");
+  }
+  const protocol =
+    req.get("x-forwarded-proto")?.split(",")[0]?.trim() || req.protocol;
+  return `${protocol}://${req.get("host")}`;
+}
+
+function clientUrl() {
+  return (process.env.CLIENT_URL || process.env.SITE_URL || "http://localhost:8443").replace(/\/$/, "");
+}
+
+function redirectWithStatus(res, status) {
+  return res.redirect(302, `${clientUrl()}/?subscription=${status}`);
+}
 
 export async function listProducts(req, res) {
   const page = Math.max(1, Number(req.query.page) || 1);
@@ -111,18 +135,80 @@ export async function subscribe(req, res) {
 
   const existing = await Subscriber.findOne({ email });
   if (existing?.status === "Active") {
-    return res.json({ status: true, data: existing, result: "duplicate" });
+    return res.json({
+      status: true,
+      data: { email, status: "Active" },
+      result: "already_subscribed",
+    });
   }
 
-  if (existing) {
-    const subscriber = await Subscriber.findByIdAndUpdate(
-      existing._id,
-      { status: "Active", subscribedAt: new Date() },
-      { returnDocument: "after" },
-    ).lean();
-    return res.json({ status: true, data: subscriber, result: "reactivated" });
+  const confirmToken = crypto.randomBytes(32).toString("hex");
+  const unsubscribeToken = crypto.randomBytes(32).toString("hex");
+  const subscriber = existing || new Subscriber({ email, subscribedAt: new Date() });
+
+  subscriber.status = "Pending";
+  subscriber.confirmTokenHash = tokenHash(confirmToken);
+  subscriber.confirmExpiresAt = new Date(Date.now() + SUBSCRIPTION_TOKEN_MS);
+  subscriber.unsubscribeTokenHash = tokenHash(unsubscribeToken);
+  subscriber.confirmationSentAt = new Date();
+  subscriber.confirmedAt = undefined;
+  subscriber.unsubscribedAt = undefined;
+  await subscriber.save();
+
+  await sendSubscriptionConfirmationEmail(
+    email,
+    confirmToken,
+    unsubscribeToken,
+    apiUrlFromRequest(req),
+  );
+
+  res.json({
+    status: true,
+    data: { email, status: "Pending" },
+    result: "confirmation_sent",
+  });
+}
+
+export async function confirmSubscription(req, res) {
+  const token = String(req.query.token || "");
+  const subscriber = token
+    ? await Subscriber.findOne({ confirmTokenHash: tokenHash(token) })
+    : null;
+
+  if (
+    !subscriber ||
+    subscriber.status !== "Pending" ||
+    !subscriber.confirmExpiresAt ||
+    subscriber.confirmExpiresAt.getTime() < Date.now()
+  ) {
+    return redirectWithStatus(res, "link-invalid");
   }
 
-  const subscriber = await Subscriber.create({ email });
-  res.status(201).json({ status: true, data: subscriber, result: "new" });
+  subscriber.status = "Active";
+  subscriber.confirmedAt = new Date();
+  subscriber.confirmTokenHash = undefined;
+  subscriber.confirmExpiresAt = undefined;
+  await subscriber.save();
+
+  return redirectWithStatus(res, "confirmed");
+}
+
+export async function unsubscribeSubscription(req, res) {
+  const token = String(req.query.token || "");
+  const subscriber = token
+    ? await Subscriber.findOne({ unsubscribeTokenHash: tokenHash(token) })
+    : null;
+
+  if (!subscriber || !["Pending", "Active"].includes(subscriber.status)) {
+    return redirectWithStatus(res, "link-invalid");
+  }
+
+  subscriber.status = "Unsubscribed";
+  subscriber.unsubscribedAt = new Date();
+  subscriber.unsubscribeTokenHash = undefined;
+  subscriber.confirmTokenHash = undefined;
+  subscriber.confirmExpiresAt = undefined;
+  await subscriber.save();
+
+  return redirectWithStatus(res, "unsubscribed");
 }

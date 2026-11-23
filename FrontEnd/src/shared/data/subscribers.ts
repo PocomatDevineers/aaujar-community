@@ -6,7 +6,7 @@ export type Subscriber = {
   id: string
   email: string
   subscribedAt: string
-  status: "Active" | "Unsubscribed"
+  status: "Pending" | "Active" | "Unsubscribed"
 }
 
 export function setCachedSubscribers(subscribers: Subscriber[]) {
@@ -27,7 +27,10 @@ export function fromApiSubscriber(item: Record<string, unknown>): Subscriber {
     id: String(item._id),
     email: String(item.email ?? ""),
     subscribedAt: String(item.subscribedAt ?? new Date().toISOString()),
-    status: item.status === "Unsubscribed" ? "Unsubscribed" : "Active",
+    status:
+      item.status === "Pending" || item.status === "Unsubscribed"
+        ? item.status
+        : "Active",
   }
 }
 
@@ -35,17 +38,11 @@ export async function subscribeEmail(email: string) {
   const response = await apiPost<Record<string, unknown>>("/api/subscribers", {
     email,
   })
-  const subscriber = fromApiSubscriber(response.data)
   const result =
-    response.result === "duplicate" || response.result === "reactivated"
+    response.result === "already_subscribed" || response.result === "confirmation_sent"
       ? response.result
-      : "new"
-  const subscribers = [
-    subscriber,
-    ...getSubscribers().filter((item) => item.email !== subscriber.email),
-  ]
-  setCachedSubscribers(subscribers)
-  return { subscribers, result }
+      : "confirmation_sent"
+  return { subscribers: getSubscribers(), result }
 }
 
 export function updateSubscriberStatus(

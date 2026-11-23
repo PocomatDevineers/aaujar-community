@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import { useNavigate } from "react-router"
 import { subscribeEmail } from "@/shared/data/subscribers"
 import { useSiteData } from "@/shared/context/SiteDataContext"
@@ -34,6 +34,48 @@ export default function Footer() {
     status: "success" | "error"
     message: string
   } | null>(null)
+
+  useEffect(() => {
+    const subscription = new URLSearchParams(window.location.search).get(
+      "subscription",
+    )
+    if (!subscription) return
+
+    if (subscription === "confirmed") {
+      setSubscriptionResult({
+        status: "success",
+        title: "Subscription confirmed.",
+        message: "Thank you — you are now on the AAUJAR updates list.",
+      })
+      setInlineStatus({
+        status: "success",
+        message: "Your subscription is confirmed.",
+      })
+    } else if (subscription === "unsubscribed") {
+      setSubscriptionResult({
+        status: "success",
+        title: "You have been unsubscribed.",
+        message: "You will no longer receive AAUJAR updates at this address.",
+      })
+      setInlineStatus({
+        status: "success",
+        message: "You have been unsubscribed.",
+      })
+    } else {
+      setSubscriptionResult({
+        status: "error",
+        title: "This link is no longer valid.",
+        message: "Request a new confirmation email from the subscription box.",
+      })
+      setInlineStatus({
+        status: "error",
+        message: "This link has expired or was already used.",
+      })
+    }
+
+    window.history.replaceState({}, "", window.location.pathname)
+  }, [])
+
   const go = (p: string) => {
     navigate(p)
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior })
@@ -46,20 +88,20 @@ export default function Footer() {
       setHoneypot("")
       setInlineStatus({
         status: "success",
-        message: "Your subscription has been recorded.",
+        message: "Check your inbox to confirm your subscription.",
       })
       setSubscriptionResult({
         status: "success",
-        title: "Welcome to AAUJAR updates.",
+        title: "Check your inbox.",
         message:
-          "Your subscription has been recorded. This frontend preview does not send an external confirmation email.",
+          "We sent a confirmation link to your email address. Click it to finish subscribing.",
       })
       return
     }
     try {
       const email = subscriberEmail.trim().toLowerCase()
       const { result } = await subscribeEmail(email)
-      if (result === "duplicate") {
+      if (result === "already_subscribed") {
         setInlineStatus({
           status: "error",
           message: "This email is already subscribed.",
@@ -67,31 +109,28 @@ export default function Footer() {
         setSubscriptionResult({
           status: "error",
           title: "You are already subscribed.",
-          message: `${email} is already on the AAUJAR updates list.`,
+          message: `${email} is already on the AAUJAR updates list. Use the unsubscribe link in your confirmation email to leave.`,
         })
         return
       }
       setSubscriberEmail("")
       setInlineStatus({
         status: "success",
-        message: "Your subscription has been recorded.",
+        message: "Confirmation email sent.",
       })
       setSubscriptionResult({
         status: "success",
-        title:
-          result === "reactivated"
-            ? "Your subscription is active again."
-            : "Welcome to AAUJAR updates.",
-        message: `Your subscription has been recorded for ${email}. This frontend preview does not send an external confirmation email.`,
+        title: "Check your inbox.",
+        message: `We sent a confirmation link to ${email}. Click it to finish subscribing.`,
       })
     } catch {
       setInlineStatus({
         status: "error",
-        message: "Subscription could not be saved. Please try again.",
+        message: "Confirmation email could not be sent. Please try again.",
       })
       setSubscriptionResult({
         status: "error",
-        title: "Subscription could not be saved.",
+        title: "We could not send the confirmation email.",
         message: "Please check the email address and try again.",
       })
     }

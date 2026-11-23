@@ -42,6 +42,13 @@ export default function SubscribersView() {
           },
           {
             value: subscribers.filter(
+              (subscriber) => subscriber.status === "Pending",
+            ).length,
+            label: "Pending",
+            note: "Awaiting confirmation",
+          },
+          {
+            value: subscribers.filter(
               (subscriber) => subscriber.status === "Unsubscribed",
             ).length,
             label: "Unsubscribed",
@@ -117,6 +124,7 @@ export default function SubscribersView() {
           >
             <option value="ALL">All statuses</option>
             <option value="Active">Active</option>
+            <option value="Pending">Pending</option>
             <option value="Unsubscribed">Unsubscribed</option>
           </select>
           <select
@@ -190,6 +198,7 @@ export default function SubscribersView() {
                   }
                 >
                   <option value="Active">Active</option>
+                  <option value="Pending">Pending</option>
                   <option value="Unsubscribed">Unsubscribed</option>
                 </select>
                 <button

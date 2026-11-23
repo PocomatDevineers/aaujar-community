@@ -9,6 +9,8 @@ import { protect } from "./src/middleware/auth.js";
 
 const app = express();
 
+app.set("trust proxy", 1);
+
 const defaultOrigins = [
   "http://localhost:8443",
   "http://localhost:8444",

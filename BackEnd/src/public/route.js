@@ -1,6 +1,7 @@
 import { Router } from "express";
 import authRoutes from "../admin/auth/route.js";
 import {
+  confirmSubscription,
   createGeneralInquiry,
   createProductInquiry,
   getProduct,
@@ -11,6 +12,7 @@ import {
   listProducts,
   listStudentWorks,
   subscribe,
+  unsubscribeSubscription,
 } from "./controller.js";
 
 const router = Router();
@@ -32,5 +34,7 @@ router.get("/settings", getSettings);
 router.post("/inquiries/product", createProductInquiry);
 router.post("/inquiries/general", createGeneralInquiry);
 router.post("/subscribers", subscribe);
+router.get("/subscribers/confirm", confirmSubscription);
+router.get("/subscribers/unsubscribe", unsubscribeSubscription);
 
 export default router;

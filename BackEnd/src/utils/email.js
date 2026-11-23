@@ -85,6 +85,24 @@ export async function sendPasswordResetEmail(to, token) {
   });
 }
 
+export async function sendSubscriptionConfirmationEmail(
+  to,
+  confirmToken,
+  unsubscribeToken,
+  apiUrl,
+) {
+  const base = apiUrl.replace(/\/$/, "");
+  const confirmUrl = `${base}/api/subscribers/confirm?token=${encodeURIComponent(confirmToken)}`;
+  const unsubscribeUrl = `${base}/api/subscribers/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`;
+
+  return sendEmail({
+    to,
+    subject: "Confirm your AAUJAR updates subscription",
+    text: `Please confirm your AAUJAR updates subscription.\n\nConfirm: ${confirmUrl}\n\nUnsubscribe: ${unsubscribeUrl}\n\nThis link expires in 7 days. If you did not request this, ignore this email.`,
+    html: `<p>Please confirm your AAUJAR updates subscription.</p><p><a href="${confirmUrl}">Confirm subscription</a></p><p>Changed your mind? <a href="${unsubscribeUrl}">Unsubscribe</a>.</p><p>This link expires in 7 days. If you did not request this, ignore this email.</p>`,
+  });
+}
+
 export async function sendTestEmail(to) {
   return sendEmail({
     to,
