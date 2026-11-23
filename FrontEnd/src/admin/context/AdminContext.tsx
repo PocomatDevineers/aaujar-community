@@ -937,8 +937,9 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 
     return runAction("saveProduct", async () => {
       try {
-        await storeProducts(next)
-        setProducts(next)
+        const synced = await storeProducts(next)
+        setProducts(synced)
+        setProductPage(1)
         setProductDraft(null)
         setAdminFeedback({
           status: "success",
@@ -970,12 +971,12 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     )
     return runAction("deleteProduct", async () => {
       try {
-        await Promise.all([
+        const [syncedProducts, syncedGalleryItems] = await Promise.all([
           storeProducts(nextProducts),
           storeGalleryItems(nextGalleryItems),
         ])
-        setProducts(nextProducts)
-        setGalleryItems(nextGalleryItems)
+        setProducts(syncedProducts)
+        setGalleryItems(syncedGalleryItems)
         setAdminFeedback({
           status: "success",
           title: "Product deleted.",
@@ -1058,8 +1059,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
           : group,
       )
       try {
-        await storeStudentWorks(next)
-        setStudentWorks(next)
+        const synced = await storeStudentWorks(next)
+        setStudentWorks(synced)
         event.target.value = ""
         setAdminFeedback({
           status: "success",
@@ -1195,8 +1196,9 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       : [item, ...galleryItems]
     return runAction("saveGalleryItem", async () => {
       try {
-        await storeGalleryItems(next)
-        setGalleryItems(next)
+        const synced = await storeGalleryItems(next)
+        setGalleryItems(synced)
+        setGalleryPage(1)
         setGalleryDraft(null)
         setAdminFeedback({
           status: "success",
@@ -1222,8 +1224,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     const next = galleryItems.filter((item) => item.id !== id)
     return runAction("deleteGalleryItem", async () => {
       try {
-        await storeGalleryItems(next)
-        setGalleryItems(next)
+        const synced = await storeGalleryItems(next)
+        setGalleryItems(synced)
         setAdminFeedback({
           status: "success",
           title: "Gallery image deleted.",
@@ -1269,8 +1271,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       : [studentWorkDraft, ...studentWorks]
     return runAction("saveStudentWork", async () => {
       try {
-        await storeStudentWorks(next)
-        setStudentWorks(next)
+        const synced = await storeStudentWorks(next)
+        setStudentWorks(synced)
         setStudentWorkDraft(null)
         setAdminFeedback({
           status: "success",
@@ -1296,8 +1298,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     const next = studentWorks.filter((group) => group.slug !== slug)
     return runAction("deleteStudentWork", async () => {
       try {
-        await storeStudentWorks(next)
-        setStudentWorks(next)
+        const synced = await storeStudentWorks(next)
+        setStudentWorks(synced)
         setAdminFeedback({
           status: "success",
           title: "Student work deleted.",
@@ -1339,8 +1341,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
           const nextGroups = studentWorks.map((group) =>
             group.slug === nextDraft.slug ? nextDraft : group,
           )
-          await storeStudentWorks(nextGroups)
-          setStudentWorks(nextGroups)
+          const synced = await storeStudentWorks(nextGroups)
+          setStudentWorks(synced)
         }
         setStudentWorkDraft(nextDraft)
         setAdminFeedback({

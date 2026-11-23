@@ -2,10 +2,7 @@ import { useEffect, useState, type FormEvent } from "react"
 import { useSearchParams } from "react-router"
 import { I } from "@/shared/data/data"
 import { storeProductInquiry } from "@/shared/data/inquiries"
-import {
-  useSiteData,
-  type Product,
-} from "@/shared/context/SiteDataContext"
+import { useSiteData, type Product } from "@/shared/context/SiteDataContext"
 import EmptyState from "@/shared/components/EmptyState"
 import FieldError from "@/shared/components/FieldError"
 import HoneypotField from "@/shared/components/HoneypotField"
@@ -54,6 +51,7 @@ export default function Shop() {
   const [selectedSize, setSelectedSize] = useState("")
   const [inquiryOpen, setInquiryOpen] = useState(false)
   const [inquirySent, setInquirySent] = useState(false)
+  const [inquiryConfirmed, setInquiryConfirmed] = useState(false)
   const [inquiryError, setInquiryError] = useState("")
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false)
   const [shareMessage, setShareMessage] = useState("")
@@ -121,6 +119,8 @@ export default function Shop() {
     setSelectedSize("")
     setShareMessage("")
     setInquiryError("")
+    setInquiryConfirmed(false)
+    setInquirySent(false)
   }
 
   const toggleWishlist = (productId: string) => {
@@ -161,9 +161,24 @@ export default function Shop() {
     }
   }, [products, searchParams])
 
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    const inquiryStatus = url.searchParams.get("inquiry")
+    if (!inquiryStatus) return
+    url.searchParams.delete("inquiry")
+    window.history.replaceState({}, "", url)
+    setInquiryConfirmed(inquiryStatus === "confirmed")
+    setInquirySent(true)
+    setInquiryOpen(true)
+    if (inquiryStatus === "invalid") {
+      setInquiryError("Confirmation link is invalid or expired.")
+    }
+  }, [])
+
   const submitInquiry = async (event: FormEvent) => {
     event.preventDefault()
     setInquiryError("")
+    setInquiryConfirmed(false)
     if (inquiry.honeypot.trim()) {
       setInquiry((current) => ({ ...current, honeypot: "" }))
       setInquirySent(true)
@@ -1016,11 +1031,8 @@ export default function Shop() {
         </div>
       )}
 
-      {inquiryOpen && selectedProduct && (
-        <div
-          className="shop-inquiry-backdrop"
-          onMouseDown={closeInquiry}
-        >
+      {inquiryOpen && (selectedProduct || inquirySent) && (
+        <div className="shop-inquiry-backdrop" onMouseDown={closeInquiry}>
           <div
             ref={inquiryDialogRef}
             tabIndex={-1}
@@ -1032,12 +1044,26 @@ export default function Shop() {
           >
             {inquirySent ? (
               <div className="shop-inquiry-success">
-                <p className="section-label">QUOTE REQUEST SENT</p>
-                <h2 id="shop-inquiry-title">Thank you, {inquiry.name}.</h2>
+                <p className="section-label">
+                  {inquiryConfirmed
+                    ? "QUOTE REQUEST CONFIRMED"
+                    : inquiryError
+                      ? "CONFIRMATION FAILED"
+                      : "CHECK YOUR INBOX"}
+                </p>
+                <h2 id="shop-inquiry-title">
+                  {inquiryConfirmed
+                    ? "Thank you."
+                    : inquiryError
+                      ? "Link invalid or expired."
+                      : "Confirm your request."}
+                </h2>
                 <p>
-                  Your quote request for {selectedProduct.name} has been sent.
-                  The AAUJAR team will contact you by email or phone to confirm
-                  availability, measurements and pricing.
+                  {inquiryConfirmed
+                    ? "Your quote request has been recorded. The AAUJAR team will contact you by email or phone to confirm availability, measurements and pricing."
+                    : inquiryError
+                      ? "The confirmation link is invalid or has expired. Please submit your request again."
+                      : `We sent a confirmation link to ${inquiry.email}. Your request will be saved only after you confirm.`}
                 </p>
                 <button
                   type="button"
@@ -1046,12 +1072,14 @@ export default function Shop() {
                     setInquiryOpen(false)
                     setSelectedProduct(null)
                     setInquiry(EMPTY_INQUIRY)
+                    setInquiryConfirmed(false)
+                    setInquiryError("")
                   }}
                 >
                   CONTINUE SHOPPING
                 </button>
               </div>
-            ) : (
+            ) : selectedProduct ? (
               <>
                 <div className="shop-inquiry-heading">
                   <div>
@@ -1185,15 +1213,12 @@ export default function Shop() {
                   </button>
                 </form>
               </>
-            )}
+            ) : null}
           </div>
         </div>
       )}
       {sizeGuideOpen && (
-        <div
-          className="shop-size-backdrop"
-          onMouseDown={closeSizeGuide}
-        >
+        <div className="shop-size-backdrop" onMouseDown={closeSizeGuide}>
           <div
             ref={sizeGuideDialogRef}
             tabIndex={-1}

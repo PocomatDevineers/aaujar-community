@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import { I, COURSES } from "@/shared/data/data"
 import { useSiteData } from "@/shared/context/SiteDataContext"
 import { storeGeneralInquiry } from "@/shared/data/generalInquiries"
@@ -16,12 +16,25 @@ export default function Contact() {
   const [submitStatus, setSubmitStatus] = useState<"success" | "error" | null>(
     null,
   )
+  const [inquiryConfirmed, setInquiryConfirmed] = useState(false)
+
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    const inquiryStatus = url.searchParams.get("inquiry")
+    if (!inquiryStatus) return
+    url.searchParams.delete("inquiry")
+    window.history.replaceState({}, "", url)
+    setInquiryConfirmed(inquiryStatus === "confirmed")
+    setSubmitStatus(inquiryStatus === "invalid" ? "error" : "success")
+  }, [])
+
   const set =
     (k: string) =>
     (
       e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
     ) => {
       setSubmitStatus(null)
+      setInquiryConfirmed(false)
       setForm((p) => ({ ...p, [k]: e.target.value }))
     }
 
@@ -30,27 +43,32 @@ export default function Contact() {
     if (honeypot.trim()) {
       setForm(EMPTY_FORM)
       setHoneypot("")
+      setInquiryConfirmed(false)
       setSubmitStatus("success")
       return
     }
     try {
-      await storeGeneralInquiry({
-        id: String(Date.now()),
-        name: form.name.trim(),
-        email: form.email.trim(),
-        phone: form.phone.trim(),
-        subject: form.course
-          ? `Course inquiry: ${form.course}`
-          : "General contact inquiry",
-        date: new Date().toLocaleDateString(),
-        status: "New",
-        course: form.course,
-        educationalBackground: "",
-        portfolio: "",
-        motivation: "",
-        message: form.message.trim(),
-      })
+      await storeGeneralInquiry(
+        {
+          id: String(Date.now()),
+          name: form.name.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim(),
+          subject: form.course
+            ? `Course inquiry: ${form.course}`
+            : "General contact inquiry",
+          date: new Date().toLocaleDateString(),
+          status: "New",
+          course: form.course,
+          educationalBackground: "",
+          portfolio: "",
+          motivation: "",
+          message: form.message.trim(),
+        },
+        "contact",
+      )
       setForm(EMPTY_FORM)
+      setInquiryConfirmed(false)
       setSubmitStatus("success")
     } catch {
       setSubmitStatus("error")
@@ -364,7 +382,9 @@ export default function Contact() {
               <InlineStatus
                 message={
                   submitStatus === "success"
-                    ? "Inquiry sent successfully."
+                    ? inquiryConfirmed
+                      ? "Inquiry confirmed. Thank you."
+                      : "Confirmation email sent. Check your inbox."
                     : "Inquiry could not be sent. Please try again."
                 }
                 status={submitStatus}
@@ -385,14 +405,25 @@ export default function Contact() {
       {submitStatus && (
         <FormStatusModal
           status={submitStatus}
+          label={
+            submitStatus === "success"
+              ? inquiryConfirmed
+                ? "SUBMISSION RECEIVED"
+                : "CONFIRMATION EMAIL SENT"
+              : "SUBMISSION NOT SENT"
+          }
           title={
             submitStatus === "success"
-              ? "Inquiry sent successfully."
+              ? inquiryConfirmed
+                ? "Inquiry confirmed."
+                : "Check your inbox."
               : "Your inquiry could not be sent."
           }
           message={
             submitStatus === "success"
-              ? "Thank you for contacting AAUJAR. Our team will get back to you shortly."
+              ? inquiryConfirmed
+                ? "Thank you for contacting AAUJAR. Our team will get back to you shortly."
+                : "We sent a confirmation link to your email. Your inquiry will be saved only after you confirm."
               : "Please check your details and try again."
           }
           onClose={() => setSubmitStatus(null)}

@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import jwt from "jsonwebtoken";
 import Product from "../admin/products/model.js";
 import Category from "../admin/categories/model.js";
 import GalleryItem from "../admin/gallery/model.js";
@@ -9,9 +10,18 @@ import GeneralInquiry from "../admin/generalInquiries/model.js";
 import Subscriber from "../admin/subscribers/model.js";
 import { validId } from "../utils/ids.js";
 import { escapeRegex } from "../utils/search.js";
-import { sendSubscriptionConfirmationEmail } from "../utils/email.js";
+import {
+  sendInquiryConfirmationEmail,
+  sendSubscriptionConfirmationEmail,
+} from "../utils/email.js";
 
 const SUBSCRIPTION_TOKEN_MS = 7 * 24 * 60 * 60 * 1000;
+const INQUIRY_SOURCES = {
+  shop: "/shop",
+  contact: "/contact",
+  admission: "/admission",
+};
+const usedInquiryTokens = new Set();
 
 const tokenHash = token =>
   crypto.createHash("sha256").update(token).digest("hex");
@@ -31,6 +41,27 @@ function clientUrl() {
 
 function redirectWithStatus(res, status) {
   return res.redirect(302, `${clientUrl()}/?subscription=${status}`);
+}
+
+function inquirySource(value) {
+  return Object.hasOwn(INQUIRY_SOURCES, value) ? value : "contact";
+}
+
+function redirectInquiry(res, source, status) {
+  const path = INQUIRY_SOURCES[source] || INQUIRY_SOURCES.contact;
+  return res.redirect(302, `${clientUrl()}${path}?inquiry=${status}`);
+}
+
+function signInquiryConfirmation(kind, source, payload) {
+  return jwt.sign(
+    { kind, source, payload, jti: crypto.randomUUID() },
+    process.env.ACCESS_TOKEN_SECRET,
+    { expiresIn: "30m" },
+  );
+}
+
+function text(value) {
+  return String(value ?? "").trim();
 }
 
 export async function listProducts(req, res) {
@@ -118,15 +149,81 @@ function invalid(res, errors) {
 export async function createProductInquiry(req, res) {
   const errors = requiredFields(req.body, ["productName", "customerName", "email"]);
   if (Object.keys(errors).length) return invalid(res, errors);
-  const inquiry = await ProductInquiry.create(req.body);
-  res.status(201).json({ status: true, data: inquiry });
+
+  const email = text(req.body.email).toLowerCase();
+  const payload = {
+    productId: text(req.body.productId),
+    productName: text(req.body.productName),
+    size: text(req.body.size),
+    customerName: text(req.body.customerName),
+    email,
+    phone: text(req.body.phone),
+    quantity: Math.max(1, Number(req.body.quantity) || 1),
+    message: text(req.body.message),
+  };
+  const token = signInquiryConfirmation(
+    "product",
+    inquirySource(req.body.source),
+    payload,
+  );
+
+  await sendInquiryConfirmationEmail(email, token, apiUrlFromRequest(req));
+  res.json({ status: true, data: { email }, result: "confirmation_sent" });
 }
 
 export async function createGeneralInquiry(req, res) {
   const errors = requiredFields(req.body, ["name", "email"]);
   if (Object.keys(errors).length) return invalid(res, errors);
-  const inquiry = await GeneralInquiry.create(req.body);
-  res.status(201).json({ status: true, data: inquiry });
+
+  const email = text(req.body.email).toLowerCase();
+  const payload = {
+    name: text(req.body.name),
+    email,
+    phone: text(req.body.phone),
+    subject: text(req.body.subject),
+    course: text(req.body.course),
+    educationalBackground: text(req.body.educationalBackground),
+    portfolio: text(req.body.portfolio),
+    motivation: text(req.body.motivation),
+    message: text(req.body.message),
+  };
+  const token = signInquiryConfirmation(
+    "general",
+    inquirySource(req.body.source),
+    payload,
+  );
+
+  await sendInquiryConfirmationEmail(email, token, apiUrlFromRequest(req));
+  res.json({ status: true, data: { email }, result: "confirmation_sent" });
+}
+
+export async function confirmInquiry(req, res) {
+  let source = "contact";
+  try {
+    const decoded = jwt.verify(
+      String(req.query.token || ""),
+      process.env.ACCESS_TOKEN_SECRET,
+    );
+    if (
+      !["product", "general"].includes(decoded.kind) ||
+      usedInquiryTokens.has(decoded.jti)
+    ) {
+      return redirectInquiry(res, decoded.source, "invalid");
+    }
+
+    source = inquirySource(decoded.source);
+    usedInquiryTokens.add(decoded.jti);
+
+    if (decoded.kind === "product") {
+      await ProductInquiry.create(decoded.payload);
+    } else {
+      await GeneralInquiry.create(decoded.payload);
+    }
+
+    return redirectInquiry(res, source, "confirmed");
+  } catch {
+    return redirectInquiry(res, source, "invalid");
+  }
 }
 
 export async function subscribe(req, res) {

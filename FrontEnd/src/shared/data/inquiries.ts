@@ -52,26 +52,18 @@ export function fromApiProductInquiry(
 }
 
 export async function storeProductInquiry(inquiry: ProductInquiry) {
-  const response = await apiPost<Record<string, unknown>>(
-    "/api/inquiries/product",
-    {
-      productId: inquiry.productId,
-      productName: inquiry.productName,
-      size: inquiry.size,
-      customerName: inquiry.customerName,
-      email: inquiry.email,
-      phone: inquiry.phone,
-      quantity: inquiry.quantity,
-      message: inquiry.message,
-    },
-  )
-  const saved = fromApiProductInquiry(response.data)
-  const next = [
-    saved,
-    ...getProductInquiries().filter((item) => item.id !== saved.id),
-  ]
-  setCachedProductInquiries(next)
-  return next
+  await apiPost<Record<string, unknown>>("/api/inquiries/product", {
+    productId: inquiry.productId,
+    productName: inquiry.productName,
+    size: inquiry.size,
+    customerName: inquiry.customerName,
+    email: inquiry.email,
+    phone: inquiry.phone,
+    quantity: inquiry.quantity,
+    message: inquiry.message,
+    source: "shop",
+  })
+  return { result: "confirmation_sent" }
 }
 
 export function updateProductInquiryStatus(

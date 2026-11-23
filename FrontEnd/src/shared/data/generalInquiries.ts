@@ -54,28 +54,23 @@ export function fromApiGeneralInquiry(
   }
 }
 
-export async function storeGeneralInquiry(inquiry: GeneralInquiry) {
-  const response = await apiPost<Record<string, unknown>>(
-    "/api/inquiries/general",
-    {
-      name: inquiry.name,
-      email: inquiry.email,
-      phone: inquiry.phone,
-      subject: inquiry.subject,
-      course: inquiry.course,
-      educationalBackground: inquiry.educationalBackground,
-      portfolio: inquiry.portfolio,
-      motivation: inquiry.motivation,
-      message: inquiry.message,
-    },
-  )
-  const saved = fromApiGeneralInquiry(response.data)
-  const next = [
-    saved,
-    ...getGeneralInquiries().filter((item) => item.id !== saved.id),
-  ]
-  setCachedGeneralInquiries(next)
-  return next
+export async function storeGeneralInquiry(
+  inquiry: GeneralInquiry,
+  source: "contact" | "admission" = "contact",
+) {
+  await apiPost<Record<string, unknown>>("/api/inquiries/general", {
+    name: inquiry.name,
+    email: inquiry.email,
+    phone: inquiry.phone,
+    subject: inquiry.subject,
+    course: inquiry.course,
+    educationalBackground: inquiry.educationalBackground,
+    portfolio: inquiry.portfolio,
+    motivation: inquiry.motivation,
+    message: inquiry.message,
+    source,
+  })
+  return { result: "confirmation_sent" }
 }
 
 export function updateGeneralInquiryStatus(

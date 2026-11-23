@@ -213,25 +213,40 @@ const isApiId = (id: string) => /^[0-9a-fA-F]{24}$/.test(id)
 async function syncProducts(previous: Product[], next: Product[]) {
   const previousIds = new Set(previous.map((product) => product.id))
   const nextIds = new Set(next.map((product) => product.id))
-  await Promise.all([
-    ...next
-      .filter((product) => !isApiId(product.id) || !previousIds.has(product.id))
-      .map((product) => apiPost("/admin/products", toApiProduct(product))),
-    ...next
-      .filter((product) => isApiId(product.id) && previousIds.has(product.id))
-      .map((product) =>
-        apiPatch(`/admin/products/${product.id}`, toApiProduct(product)),
-      ),
-    ...previous
+
+  const saved = await Promise.all(
+    next.map(async (product) => {
+      if (!isApiId(product.id) || !previousIds.has(product.id)) {
+        const response = await apiPost<Record<string, unknown>>(
+          "/admin/products",
+          toApiProduct(product),
+        )
+        return fromApiProduct(response.data)
+      }
+      if (isApiId(product.id) && previousIds.has(product.id)) {
+        const response = await apiPatch<Record<string, unknown>>(
+          `/admin/products/${product.id}`,
+          toApiProduct(product),
+        )
+        return fromApiProduct(response.data)
+      }
+      return product
+    }),
+  )
+
+  await Promise.all(
+    previous
       .filter((product) => isApiId(product.id) && !nextIds.has(product.id))
       .map((product) => apiDelete(`/admin/products/${product.id}`)),
-  ])
+  )
+
+  return saved
 }
 
 export function storeProducts(products: Product[]) {
   const previous = getStoredProducts()
-  setCachedProducts(products)
-  return syncProducts(previous, products).catch((error) =>
-    console.error("Product sync failed:", error.message),
-  )
+  return syncProducts(previous, products).then((synced) => {
+    setCachedProducts(synced)
+    return synced
+  })
 }

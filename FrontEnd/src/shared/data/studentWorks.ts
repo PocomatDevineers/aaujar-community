@@ -70,32 +70,41 @@ async function syncStudentWorks(
 ) {
   const previousSlugs = new Set(previous.map((group) => group.slug))
   const nextSlugs = new Set(next.map((group) => group.slug))
-  await Promise.all([
-    ...next
-      .filter((group) => !previousSlugs.has(group.slug))
-      .map((group) => apiPost("/admin/student-works", toApiStudentWork(group))),
-    ...next
-      .filter((group) => previousSlugs.has(group.slug))
-      .map((group) =>
-        apiPatch(
-          `/admin/student-works/by-slug/${encodeURIComponent(group.slug)}`,
+
+  const saved = await Promise.all(
+    next.map(async (group) => {
+      if (!previousSlugs.has(group.slug)) {
+        const response = await apiPost<Record<string, unknown>>(
+          "/admin/student-works",
           toApiStudentWork(group),
-        ),
-      ),
-    ...previous
+        )
+        return fromApiStudentWork(response.data)
+      }
+      const response = await apiPatch<Record<string, unknown>>(
+        `/admin/student-works/by-slug/${encodeURIComponent(group.slug)}`,
+        toApiStudentWork(group),
+      )
+      return fromApiStudentWork(response.data)
+    }),
+  )
+
+  await Promise.all(
+    previous
       .filter((group) => !nextSlugs.has(group.slug))
       .map((group) =>
         apiDelete(
           `/admin/student-works/by-slug/${encodeURIComponent(group.slug)}`,
         ),
       ),
-  ])
+  )
+
+  return saved
 }
 
 export function storeStudentWorks(groups: StudentWorkGroup[]) {
   const previous = getStudentWorks()
-  setCachedStudentWorks(groups)
-  return syncStudentWorks(previous, groups).catch((error) =>
-    console.error("Student work sync failed:", error.message),
-  )
+  return syncStudentWorks(previous, groups).then((synced) => {
+    setCachedStudentWorks(synced)
+    return synced
+  })
 }

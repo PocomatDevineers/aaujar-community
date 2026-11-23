@@ -103,6 +103,18 @@ export async function sendSubscriptionConfirmationEmail(
   });
 }
 
+export async function sendInquiryConfirmationEmail(to, token, apiUrl) {
+  const base = apiUrl.replace(/\/$/, "");
+  const confirmUrl = `${base}/api/inquiries/confirm?token=${encodeURIComponent(token)}`;
+
+  return sendEmail({
+    to,
+    subject: "Confirm your AAUJAR enquiry",
+    text: `Please confirm your enquiry so we can receive it.\n\nConfirm: ${confirmUrl}\n\nThis link expires in 30 minutes. If you did not send this enquiry, ignore this email.`,
+    html: `<p>Please confirm your enquiry so we can receive it.</p><p><a href="${confirmUrl}">Confirm enquiry</a></p><p>This link expires in 30 minutes. If you did not send this enquiry, ignore this email.</p>`,
+  });
+}
+
 export async function sendTestEmail(to) {
   return sendEmail({
     to,

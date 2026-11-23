@@ -237,25 +237,40 @@ const isApiId = (id: string) => /^[0-9a-fA-F]{24}$/.test(id)
 async function syncGallery(previous: GalleryItem[], next: GalleryItem[]) {
   const previousIds = new Set(previous.map((item) => item.id))
   const nextIds = new Set(next.map((item) => item.id))
-  await Promise.all([
-    ...next
-      .filter((item) => !isApiId(item.id) || !previousIds.has(item.id))
-      .map((item) => apiPost("/admin/gallery", toApiGalleryItem(item))),
-    ...next
-      .filter((item) => isApiId(item.id) && previousIds.has(item.id))
-      .map((item) =>
-        apiPatch(`/admin/gallery/${item.id}`, toApiGalleryItem(item)),
-      ),
-    ...previous
+
+  const saved = await Promise.all(
+    next.map(async (item) => {
+      if (!isApiId(item.id) || !previousIds.has(item.id)) {
+        const response = await apiPost<Record<string, unknown>>(
+          "/admin/gallery",
+          toApiGalleryItem(item),
+        )
+        return fromApiGalleryItem(response.data)
+      }
+      if (isApiId(item.id) && previousIds.has(item.id)) {
+        const response = await apiPatch<Record<string, unknown>>(
+          `/admin/gallery/${item.id}`,
+          toApiGalleryItem(item),
+        )
+        return fromApiGalleryItem(response.data)
+      }
+      return item
+    }),
+  )
+
+  await Promise.all(
+    previous
       .filter((item) => isApiId(item.id) && !nextIds.has(item.id))
       .map((item) => apiDelete(`/admin/gallery/${item.id}`)),
-  ])
+  )
+
+  return saved
 }
 
 export function storeGalleryItems(items: GalleryItem[]) {
   const previous = getGalleryItems()
-  setCachedGalleryItems(items)
-  return syncGallery(previous, items).catch((error) =>
-    console.error("Gallery sync failed:", error.message),
-  )
+  return syncGallery(previous, items).then((synced) => {
+    setCachedGalleryItems(synced)
+    return synced
+  })
 }

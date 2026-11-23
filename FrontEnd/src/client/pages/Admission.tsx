@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import { I, COURSES } from "@/shared/data/data"
 import { storeGeneralInquiry } from "@/shared/data/generalInquiries"
 import FormStatusModal from "@/shared/components/FormStatusModal"
@@ -46,12 +46,25 @@ export default function Admission() {
   const [submitStatus, setSubmitStatus] = useState<"success" | "error" | null>(
     null,
   )
+  const [inquiryConfirmed, setInquiryConfirmed] = useState(false)
+
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    const inquiryStatus = url.searchParams.get("inquiry")
+    if (!inquiryStatus) return
+    url.searchParams.delete("inquiry")
+    window.history.replaceState({}, "", url)
+    setInquiryConfirmed(inquiryStatus === "confirmed")
+    setSubmitStatus(inquiryStatus === "invalid" ? "error" : "success")
+  }, [])
+
   const set =
     (k: string) =>
     (
       e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
     ) => {
       setSubmitStatus(null)
+      setInquiryConfirmed(false)
       setForm((p) => ({ ...p, [k]: e.target.value }))
     }
 
@@ -60,25 +73,30 @@ export default function Admission() {
     if (honeypot.trim()) {
       setForm(EMPTY_FORM)
       setHoneypot("")
+      setInquiryConfirmed(false)
       setSubmitStatus("success")
       return
     }
     try {
-      await storeGeneralInquiry({
-        id: String(Date.now()),
-        name: form.name.trim(),
-        email: form.email.trim(),
-        phone: form.phone.trim(),
-        subject: `Admission: ${form.course}`,
-        date: new Date().toLocaleDateString(),
-        status: "New",
-        course: form.course,
-        educationalBackground: form.education.trim(),
-        portfolio: form.portfolio.trim(),
-        motivation: form.why.trim(),
-        message: form.message.trim(),
-      })
+      await storeGeneralInquiry(
+        {
+          id: String(Date.now()),
+          name: form.name.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim(),
+          subject: `Admission: ${form.course}`,
+          date: new Date().toLocaleDateString(),
+          status: "New",
+          course: form.course,
+          educationalBackground: form.education.trim(),
+          portfolio: form.portfolio.trim(),
+          motivation: form.why.trim(),
+          message: form.message.trim(),
+        },
+        "admission",
+      )
       setForm(EMPTY_FORM)
+      setInquiryConfirmed(false)
       setSubmitStatus("success")
     } catch {
       setSubmitStatus("error")
@@ -488,7 +506,9 @@ export default function Admission() {
               <InlineStatus
                 message={
                   submitStatus === "success"
-                    ? "Application submitted successfully."
+                    ? inquiryConfirmed
+                      ? "Application confirmed. Thank you."
+                      : "Confirmation email sent. Check your inbox."
                     : "Application could not be submitted. Please try again."
                 }
                 status={submitStatus}
@@ -554,14 +574,25 @@ export default function Admission() {
       {submitStatus && (
         <FormStatusModal
           status={submitStatus}
+          label={
+            submitStatus === "success"
+              ? inquiryConfirmed
+                ? "SUBMISSION RECEIVED"
+                : "CONFIRMATION EMAIL SENT"
+              : "SUBMISSION NOT SENT"
+          }
           title={
             submitStatus === "success"
-              ? "Application submitted successfully."
+              ? inquiryConfirmed
+                ? "Application confirmed."
+                : "Check your inbox."
               : "Your application could not be submitted."
           }
           message={
             submitStatus === "success"
-              ? "Thank you for applying to AAUJAR. Our admissions team will contact you within 3–5 working days."
+              ? inquiryConfirmed
+                ? "Thank you for applying to AAUJAR. Our admissions team will contact you within 3–5 working days."
+                : "We sent a confirmation link to your email. Your application will be saved only after you confirm."
               : "Please check your details and try again."
           }
           onClose={() => setSubmitStatus(null)}
