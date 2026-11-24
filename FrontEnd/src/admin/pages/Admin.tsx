@@ -4,8 +4,6 @@ import OverviewView from "@/admin/views/OverviewView"
 import ProductsView from "@/admin/views/ProductsView"
 import GalleryView from "@/admin/views/GalleryView"
 import StudentWorkView from "@/admin/views/StudentWorkView"
-import CoursesView from "@/admin/views/CoursesView"
-import JournalView from "@/admin/views/JournalView"
 import InquiriesView from "@/admin/views/InquiriesView"
 import StaffView from "@/admin/views/StaffView"
 import SubscribersView from "@/admin/views/SubscribersView"
@@ -13,8 +11,6 @@ import SettingsView from "@/admin/views/SettingsView"
 import ProductModal from "@/admin/components/modals/ProductModal"
 import GalleryModal from "@/admin/components/modals/GalleryModal"
 import StudentWorkModal from "@/admin/components/modals/StudentWorkModal"
-import CourseModal from "@/admin/components/modals/CourseModal"
-import JournalModal from "@/admin/components/modals/JournalModal"
 import InquiryModal from "@/admin/components/modals/InquiryModal"
 import StaffModal from "@/admin/components/modals/StaffModal"
 import FormStatusModal from "@/shared/components/FormStatusModal"
@@ -53,8 +49,6 @@ export default function Admin() {
         {view === "products" && <ProductsView />}
         {view === "gallery" && <GalleryView />}
         {view === "student-work" && <StudentWorkView />}
-        {view === "courses" && <CoursesView />}
-        {view === "journal" && <JournalView />}
         {view === "inquiries" && <InquiriesView />}
         {view === "staff" && <StaffView />}
         {view === "subscribers" && <SubscribersView />}
@@ -64,8 +58,6 @@ export default function Admin() {
       <ProductModal />
       <GalleryModal />
       <StudentWorkModal />
-      <CourseModal />
-      <JournalModal />
       <InquiryModal />
       <StaffModal />
       {adminFeedback && (

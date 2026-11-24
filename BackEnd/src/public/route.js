@@ -7,13 +7,9 @@ import {
   createGeneralInquiry,
   createProductInquiry,
   getProduct,
-  getArticle,
-  getCourse,
   getSettings,
   getStudentWork,
-  listArticles,
   listCategories,
-  listCourses,
   listGallery,
   listProducts,
   listStudentWorks,
@@ -35,10 +31,6 @@ router.get("/categories", listCategories);
 router.get("/gallery", listGallery);
 router.get("/student-works", listStudentWorks);
 router.get("/student-works/:slug", getStudentWork);
-router.get("/courses", listCourses);
-router.get("/courses/:slug", getCourse);
-router.get("/articles", listArticles);
-router.get("/articles/:slug", getArticle);
 router.get("/settings", getSettings);
 
 router.post("/inquiries/product", formLimiter, createProductInquiry);

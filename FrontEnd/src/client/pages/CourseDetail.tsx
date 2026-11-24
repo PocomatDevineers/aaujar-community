@@ -1,15 +1,14 @@
 import { useParams, useNavigate } from "react-router"
-import { useSiteData } from "@/shared/context/SiteDataContext"
+import { COURSES } from "@/shared/data/data"
 
 export default function CourseDetail() {
-  const { courses } = useSiteData()
   const { slug } = useParams()
   const nav = useNavigate()
   const go = (p: string) => {
     nav(p)
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior })
   }
-  const course = courses.find((c) => c.slug === slug)
+  const course = COURSES.find((c) => c.slug === slug)
 
   if (!course)
     return (
@@ -479,7 +478,7 @@ export default function CourseDetail() {
               gap: 6,
             }}
           >
-            {courses.filter((c) => c.slug !== slug)
+            {COURSES.filter((c) => c.slug !== slug)
               .slice(0, 3)
               .map((c) => (
                 <div

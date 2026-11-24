@@ -1,32 +1,15 @@
 import { useNavigate } from "react-router"
-import { I } from "@/shared/data/data"
-import { useSiteData } from "@/shared/context/SiteDataContext"
-import type { Article } from "@/shared/data/articles"
+import { I, ARTICLES } from "@/shared/data/data"
+
+const OTHER = ARTICLES.filter((a) => !a.featured)
 
 export default function Journal() {
   const navigate = useNavigate()
-  const { articles } = useSiteData()
   const go = (slug: string) => {
-    if (!slug) return
     navigate(`/journal/${slug}`)
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior })
   }
-  const featured: Article =
-    articles.find((item) => item.featured) ??
-    articles[0] ?? {
-      slug: "",
-      title: "Journal",
-      category: "JOURNAL",
-      date: "",
-      image: I.sketch,
-      featured: true,
-      excerpt: "Stories on craft, process and Nepali fashion from the Aaujar studio.",
-      readTime: "",
-      sections: [],
-      order: 0,
-    }
-  const OTHER = articles.filter((item) => item.slug !== featured.slug)
-  const lead = OTHER[0] ?? featured
+  const featured = ARTICLES.find((a) => a.featured)!
   return (
     <div>
       {/* ── HERO ── */}
@@ -228,8 +211,8 @@ export default function Journal() {
               }}
             >
               <img
-                src={lead.image}
-                alt={lead.title}
+                src={OTHER[0].image}
+                alt={OTHER[0].title}
                 style={{ width: "100%", height: "100%", objectFit: "cover" }}
               />
             </div>
@@ -246,7 +229,7 @@ export default function Journal() {
                 className="section-label"
                 style={{ color: "var(--burgundy)", marginBottom: 8 }}
               >
-                {lead.category}
+                {OTHER[0].category}
               </p>
               <p
                 className="section-label"
@@ -256,7 +239,7 @@ export default function Journal() {
                   opacity: 0.5,
                 }}
               >
-                {lead.date}
+                {OTHER[0].date}
               </p>
               <h3
                 style={{
@@ -267,7 +250,7 @@ export default function Journal() {
                   marginBottom: 16,
                 }}
               >
-                {lead.title}
+                {OTHER[0].title}
               </h3>
               <p
                 style={{
@@ -278,10 +261,10 @@ export default function Journal() {
                   opacity: 0.7,
                 }}
               >
-                {lead.excerpt}
+                {OTHER[0].excerpt}
               </p>
               <button
-                onClick={() => go(lead.slug)}
+                onClick={() => go(OTHER[0].slug)}
                 className="btn-ghost"
                 style={{
                   color: "var(--champagne)",
