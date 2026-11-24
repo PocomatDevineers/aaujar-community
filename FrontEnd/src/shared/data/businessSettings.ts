@@ -18,7 +18,7 @@ export type BusinessSettings = {
 export const DEFAULT_BUSINESS_SETTINGS: BusinessSettings = {
   name: "AAUJAR by Ajita",
   tagline: "Fashion. Craft. Identity.",
-  email: "hello@aaujar.com",
+  email: "hello@aaujarbyajita.com.np",
   phone: "+977 9800000000",
   location: "Pokhara, Nepal",
   instagram: "@aaujarbyajita",

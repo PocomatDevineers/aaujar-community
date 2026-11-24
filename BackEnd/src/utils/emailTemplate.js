@@ -24,7 +24,7 @@ export function renderEmailTemplate({
   rows = [],
   note = "",
   action = null,
-  siteUrl = "https://aaujar.com",
+  siteUrl = "https://aaujarbyajita.com.np",
   unsubscribeUrl = "",
 }) {
   const introLines = Array.isArray(intro) ? intro : [intro];

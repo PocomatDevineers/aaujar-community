@@ -18,7 +18,7 @@ export const DEFAULT_STAFF: StaffMember[] = [
   {
     id: "1",
     name: "Ajita",
-    email: "ajita@aaujar.com",
+    email: "ajita@aaujarbyajita.com.np",
     phone: "+977 9800000000",
     role: "Admin",
     jobTitle: "Founder & Creative Director",
@@ -28,7 +28,7 @@ export const DEFAULT_STAFF: StaffMember[] = [
   {
     id: "2",
     name: "Maya Gurung",
-    email: "maya@aaujar.com",
+    email: "maya@aaujarbyajita.com.np",
     phone: "+977 9800000001",
     role: "Staff",
     jobTitle: "Studio Coordinator",
@@ -38,7 +38,7 @@ export const DEFAULT_STAFF: StaffMember[] = [
   {
     id: "3",
     name: "Ritu Thapa",
-    email: "ritu@aaujar.com",
+    email: "ritu@aaujarbyajita.com.np",
     phone: "+977 9800000002",
     role: "Staff",
     jobTitle: "Admissions Coordinator",

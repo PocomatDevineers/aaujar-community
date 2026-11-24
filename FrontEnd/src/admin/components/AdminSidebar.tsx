@@ -1,10 +1,8 @@
-import { useNavigate } from "react-router"
 import SmartImage from "@/shared/components/SmartImage"
 import { useSiteData } from "@/shared/context/SiteDataContext"
 import { useAdmin } from "@/admin/context/AdminContext"
 
 export default function AdminSidebar() {
-  const navigate = useNavigate()
   const { settings } = useSiteData()
   const {
     adminMenuOpen,
@@ -22,10 +20,12 @@ export default function AdminSidebar() {
       <div className="admin-sidebar-top">
         <button
           type="button"
-          onClick={() => navigate("/")}
+          onClick={() =>
+            window.open("/", "_blank", "noopener,noreferrer")
+          }
           className="admin-logo"
-          title="Return to AAUJAR website"
-          aria-label="Return to AAUJAR website"
+          title="Open AAUJAR website in a new tab"
+          aria-label="Open AAUJAR website in a new tab"
         >
           <span>
             <SmartImage src={settings.logo} alt="AAUJAR by Ajita" />

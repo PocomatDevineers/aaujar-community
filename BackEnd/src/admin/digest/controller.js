@@ -9,7 +9,7 @@ import {
 function apiUrl() {
   const explicit = process.env.API_URL || process.env.API_BASE;
   if (explicit) return explicit.replace(/\/$/, "");
-  const site = process.env.SITE_URL || "https://aaujar.com";
+  const site = process.env.SITE_URL || "https://aaujarbyajita.com.np";
   return site.includes("localhost")
     ? "http://localhost:3001"
     : "https://aaujar-api.onrender.com";

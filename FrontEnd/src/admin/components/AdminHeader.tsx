@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router"
 import { useAdmin } from "@/admin/context/AdminContext"
+import { clearToken } from "@/shared/utils/api"
 
 export default function AdminHeader() {
   const navigate = useNavigate()
@@ -165,8 +166,10 @@ export default function AdminHeader() {
         </button>
         <button
           type="button"
-          onClick={() => navigate("/")}
-          title="View public website"
+          onClick={() =>
+            window.open("/", "_blank", "noopener,noreferrer")
+          }
+          title="View public website in a new tab"
         >
           VIEW WEBSITE ↗
         </button>
@@ -174,8 +177,8 @@ export default function AdminHeader() {
           type="button"
           title="Log out of admin"
           onClick={() => {
-            sessionStorage.removeItem("aaujar-admin-auth")
-            navigate("/admin-login")
+            clearToken()
+            navigate("/admin-login", { replace: true })
           }}
         >
           LOG OUT

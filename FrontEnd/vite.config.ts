@@ -15,7 +15,7 @@ export default defineConfig(({ mode }) => {
   // .figma/make/deploy-preview passes `--mode development` for cached-preview builds.
   const emitSourcemaps = mode === "development"
   const env = loadEnv(mode, process.cwd(), "")
-  const siteUrl = siteConfiguration.siteUrl ?? "https://aaujar.com"
+  const siteUrl = siteConfiguration.siteUrl ?? "https://aaujarbyajita.com.np"
   const apiOrigin = resolveApiOrigin(env.VITE_API_BASE)
 
   return {

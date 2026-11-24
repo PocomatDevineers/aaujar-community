@@ -1,7 +1,7 @@
 import ContentEvent from "./model.js";
 
 function siteLink(path) {
-  const site = (process.env.SITE_URL || "https://aaujar.com").replace(/\/$/, "");
+  const site = (process.env.SITE_URL || "https://aaujarbyajita.com.np").replace(/\/$/, "");
   return `${site}${path.startsWith("/") ? path : `/${path}`}`;
 }
 

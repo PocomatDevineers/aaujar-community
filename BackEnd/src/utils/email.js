@@ -21,7 +21,7 @@ export function emailConfigured() {
 }
 
 function siteUrl() {
-  return (process.env.SITE_URL || "https://aaujar.com").replace(/\/$/, "");
+  return (process.env.SITE_URL || "https://aaujarbyajita.com.np").replace(/\/$/, "");
 }
 
 function getTransporter() {

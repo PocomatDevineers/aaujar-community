@@ -33,8 +33,8 @@ export function clearToken() {
 function handleUnauthorized(path: string, status: number) {
   if (status === 401 && path.startsWith("/admin/")) {
     clearToken()
-    if (!window.location.pathname.startsWith("/admin/login")) {
-      window.location.assign("/admin/login")
+    if (!window.location.pathname.startsWith("/admin-login")) {
+      window.location.assign("/admin-login")
     }
   }
 }
