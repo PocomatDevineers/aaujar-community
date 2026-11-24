@@ -92,6 +92,7 @@ export async function updateStaff(req, res) {
   for (const field of ["name", "email", "phone", "jobTitle", "avatar", "role", "status"]) {
     if (field in req.body) updates[field] = req.body[field];
   }
+  if (req.user?.role !== "Admin") delete updates.role;
 
   try {
     const user = await AdminUser.findByIdAndUpdate(req.params.id, updates, {

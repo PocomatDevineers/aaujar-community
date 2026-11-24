@@ -23,3 +23,13 @@ export async function protect(req, res, next) {
     res.status(401).json({ status: false, message: "Unauthorized." });
   }
 }
+
+export function requireAdmin(req, res, next) {
+  if (req.user?.role !== "Admin") {
+    return res.status(403).json({
+      status: false,
+      message: "Only administrators can create team accounts.",
+    });
+  }
+  next();
+}

@@ -8,6 +8,7 @@ import { useModalA11y } from "@/shared/hooks/useModalA11y"
 export default function StaffModal() {
   const {
     staff,
+    isAdmin,
     staffDraft,
     setStaffDraft,
     handleStaffImage,
@@ -133,6 +134,12 @@ export default function StaffModal() {
               <span>ACCOUNT ROLE</span>
               <select
                 value={staffDraft.role}
+                disabled={!isAdmin || busy}
+                title={
+                  isAdmin
+                    ? "Change account role"
+                    : "Only administrators can change account roles"
+                }
                 onChange={(event) =>
                   setStaffDraft({
                     ...staffDraft,

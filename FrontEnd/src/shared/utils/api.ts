@@ -11,10 +11,18 @@ export type ApiResponse<T = unknown> = {
   result?: string
   token?: string
   temporaryPassword?: string
-  user?: { id: string; name: string; email: string; role: string }
+  user?: AdminSessionUser
 }
 
 const TOKEN_KEY = "aaujar-admin-token"
+const USER_KEY = "aaujar-admin-user"
+
+export type AdminSessionUser = {
+  id: string
+  name: string
+  email: string
+  role: "Admin" | "Staff"
+}
 
 export function getToken() {
   return sessionStorage.getItem(TOKEN_KEY) || ""
@@ -25,9 +33,24 @@ export function setToken(token: string) {
   sessionStorage.setItem("aaujar-admin-auth", token ? "authenticated" : "")
 }
 
+export function setSessionUser(user?: AdminSessionUser | null) {
+  if (user) sessionStorage.setItem(USER_KEY, JSON.stringify(user))
+  else sessionStorage.removeItem(USER_KEY)
+}
+
+export function getSessionUser(): AdminSessionUser | null {
+  try {
+    const value = sessionStorage.getItem(USER_KEY)
+    return value ? (JSON.parse(value) as AdminSessionUser) : null
+  } catch {
+    return null
+  }
+}
+
 export function clearToken() {
   sessionStorage.removeItem(TOKEN_KEY)
   sessionStorage.removeItem("aaujar-admin-auth")
+  setSessionUser(null)
 }
 
 function handleUnauthorized(path: string, status: number) {

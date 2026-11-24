@@ -1,7 +1,12 @@
 import { useState, type FormEvent } from "react"
 import { Navigate, useNavigate } from "react-router"
 import aaujarLogo from "@/assets/aaujar-logo.png"
-import { apiPost, getToken, setToken } from "@/shared/utils/api"
+import {
+  apiPost,
+  getToken,
+  setSessionUser,
+  setToken,
+} from "@/shared/utils/api"
 
 export default function AdminLogin() {
   const [email, setEmail] = useState("")
@@ -27,7 +32,7 @@ export default function AdminLogin() {
       if (!response.token)
         throw new Error("The server did not return a session token.")
       setToken(response.token)
-      sessionStorage.setItem("aaujar-admin-auth", "authenticated")
+      setSessionUser(response.user ?? null)
       navigate("/admin", { replace: true })
     } catch {
       setError(

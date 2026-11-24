@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { requireAdmin } from "../../middleware/auth.js";
 import {
   createStaff,
   deleteStaff,
@@ -11,7 +12,7 @@ const router = Router();
 
 router.get("/", listStaff);
 router.get("/:id", getStaff);
-router.post("/", createStaff);
+router.post("/", requireAdmin, createStaff);
 router.patch("/:id", updateStaff);
 router.delete("/:id", deleteStaff);
 

@@ -5,6 +5,7 @@ import { useAdmin } from "@/admin/context/AdminContext"
 export default function StaffView() {
   const {
     staff,
+    isAdmin,
     setStaffDraft,
     setPendingDeletion,
     deleteStaffMember,
@@ -19,24 +20,26 @@ export default function StaffView() {
             <p className="section-label">TEAM ACCESS</p>
             <h2>Admins and staff</h2>
           </div>
-          <button
-            type="button"
-            disabled={Boolean(busyAction)}
-            onClick={() =>
-              setStaffDraft({
-                id: String(Date.now()),
-                name: "",
-                email: "",
-                phone: "",
-                role: "Admin",
-                jobTitle: "",
-                status: "Active",
-                avatar: "",
-              })
-            }
-          >
-            CREATE NEW ADMIN +
-          </button>
+          {isAdmin && (
+            <button
+              type="button"
+              disabled={Boolean(busyAction)}
+              onClick={() =>
+                setStaffDraft({
+                  id: String(Date.now()),
+                  name: "",
+                  email: "",
+                  phone: "",
+                  role: "Admin",
+                  jobTitle: "",
+                  status: "Active",
+                  avatar: "",
+                })
+              }
+            >
+              CREATE NEW ADMIN +
+            </button>
+          )}
         </div>
         <div className="admin-staff-summary">
           <div>

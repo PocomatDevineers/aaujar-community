@@ -10,7 +10,15 @@ import {
   type SetStateAction,
   useRef,
 } from "react"
-import { apiPatch, uploadImage } from "@/shared/utils/api"
+import {
+  apiGet,
+  apiPatch,
+  getSessionUser,
+  getToken,
+  setSessionUser,
+  type AdminSessionUser,
+  uploadImage,
+} from "@/shared/utils/api"
 import { I } from "@/shared/data/data"
 import { storeProducts, type Product } from "@/shared/data/products"
 import {
@@ -218,6 +226,7 @@ function productPriceValue(price: string) {
 type AdminContextValue = {
   NAV_ITEMS: typeof NAV_ITEMS
   title: string
+  isAdmin: boolean
   view: AdminView
   setView: Dispatch<SetStateAction<AdminView>>
   adminMenuOpen: boolean
@@ -413,6 +422,25 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [busyAction, setBusyAction] = useState<string | null>(null)
   const busyActionRef = useRef<string | null>(null)
   const [formErrors, setFormErrors] = useState<Record<string, string>>({})
+  const [currentUser, setCurrentUser] = useState<AdminSessionUser | null>(
+    () => getSessionUser(),
+  )
+  const isAdmin = currentUser?.role === "Admin"
+
+  useEffect(() => {
+    if (!getToken()) return
+    let cancelled = false
+    apiGet<AdminSessionUser>("/api/auth/me")
+      .then((response) => {
+        if (cancelled) return
+        setCurrentUser(response.data)
+        setSessionUser(response.data)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const runAction = async (key: string, action: () => void | Promise<void>) => {
     if (busyActionRef.current) return
@@ -1432,6 +1460,14 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     clearFormError("name")
     clearFormError("email")
     const exists = staff.some((member) => member.id === staffDraft.id)
+    if (!exists && !isAdmin) {
+      setAdminFeedback({
+        status: "error",
+        title: "Only admins can create team accounts.",
+        message: "Ask an administrator to add new admins or staff members.",
+      })
+      return
+    }
     return runAction("saveStaffMember", async () => {
       try {
         if (!exists) {
@@ -1681,6 +1717,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       value={{
         NAV_ITEMS,
         title,
+        isAdmin,
         view,
         setView,
         adminMenuOpen,
