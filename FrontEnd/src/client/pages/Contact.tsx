@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react"
-import { I, COURSES } from "@/shared/data/data"
+import { I } from "@/shared/data/data"
 import { useSiteData } from "@/shared/context/SiteDataContext"
 import { storeGeneralInquiry } from "@/shared/data/generalInquiries"
 import FormStatusModal from "@/shared/components/FormStatusModal"
@@ -10,7 +10,7 @@ import { useAsyncAction } from "@/shared/hooks/useAsyncAction"
 const EMPTY_FORM = { name: "", email: "", phone: "", course: "", message: "" }
 
 export default function Contact() {
-  const { settings: business } = useSiteData()
+  const { courses, settings: business } = useSiteData()
   const [form, setForm] = useState(EMPTY_FORM)
   const [honeypot, setHoneypot] = useState("")
   const [submitStatus, setSubmitStatus] = useState<"success" | "error" | null>(
@@ -335,7 +335,7 @@ export default function Contact() {
                 }}
               >
                 <option value="">Select a course...</option>
-                {COURSES.map((c) => (
+                {courses.map((c) => (
                   <option key={c.slug} value={c.title}>
                     {c.title}
                   </option>

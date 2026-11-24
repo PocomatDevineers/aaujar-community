@@ -1,10 +1,11 @@
 import { useNavigate, useParams } from "react-router"
-import { ARTICLES } from "@/shared/data/data"
+import { useSiteData } from "@/shared/context/SiteDataContext"
 
 export default function JournalDetail() {
+  const { articles } = useSiteData()
   const { slug } = useParams()
   const navigate = useNavigate()
-  const article = ARTICLES.find((item) => item.slug === slug)
+  const article = articles.find((item) => item.slug === slug)
 
   const go = (path: string) => {
     navigate(path)
@@ -48,7 +49,7 @@ export default function JournalDetail() {
     )
   }
 
-  const related = ARTICLES.filter((item) => item.slug !== article.slug).slice(
+  const related = articles.filter((item) => item.slug !== article.slug).slice(
     0,
     3,
   )

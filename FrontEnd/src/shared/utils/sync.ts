@@ -9,6 +9,8 @@ import {
   fromApiStudentWork,
   setCachedStudentWorks,
 } from "@/shared/data/studentWorks"
+import { fromApiCourse, setCachedCourses } from "@/shared/data/courses"
+import { fromApiArticle, setCachedArticles } from "@/shared/data/articles"
 import {
   fromApiBusinessSettings,
   setCachedBusinessSettings,
@@ -32,16 +34,21 @@ type ListResponse = { items: Record<string, unknown>[] }
 export async function syncFromApi(onResult?: (ok: boolean) => void) {
   let synced = false
   try {
-    const [products, gallery, works, settings] = await Promise.all([
-      apiGet<ListResponse>("/api/products?limit=100"),
-      apiGet<Record<string, unknown>[]>("/api/gallery"),
-      apiGet<Record<string, unknown>[]>("/api/student-works"),
-      apiGet<Record<string, unknown> | null>("/api/settings"),
-    ])
+    const [products, gallery, works, courses, articles, settings] =
+      await Promise.all([
+        apiGet<ListResponse>("/api/products?limit=100"),
+        apiGet<Record<string, unknown>[]>("/api/gallery"),
+        apiGet<Record<string, unknown>[]>("/api/student-works"),
+        apiGet<Record<string, unknown>[]>("/api/courses"),
+        apiGet<Record<string, unknown>[]>("/api/articles"),
+        apiGet<Record<string, unknown> | null>("/api/settings"),
+      ])
 
     setCachedProducts(products.data.items.map(fromApiProduct))
     setCachedGalleryItems(gallery.data.map(fromApiGalleryItem))
     setCachedStudentWorks(works.data.map(fromApiStudentWork))
+    setCachedCourses(courses.data.map(fromApiCourse))
+    setCachedArticles(articles.data.map(fromApiArticle))
     setCachedBusinessSettings(fromApiBusinessSettings(settings.data))
     markCacheSaved()
     synced = true

@@ -24,6 +24,7 @@ function validate(body, partial = false) {
   }
   if ("role" in body && !["Admin", "Staff"].includes(body.role)) errors.role = "Role must be Admin or Staff.";
   if ("status" in body && !["Active", "Inactive"].includes(body.status)) errors.status = "Status must be Active or Inactive.";
+  if ("password" in body && String(body.password).length < 8) errors.password = "Password must be at least 8 characters.";
   return errors;
 }
 
@@ -56,9 +57,10 @@ export async function createStaff(req, res) {
     return res.status(400).json({ status: false, message: "Please fix the highlighted fields.", errors });
   }
 
-  const temporaryPassword = randomBytes(9).toString("base64url");
+  const hasSuppliedPassword = typeof req.body.password === "string" && req.body.password.length >= 8;
+  const temporaryPassword = hasSuppliedPassword ? "" : randomBytes(9).toString("base64url");
   try {
-    const password = await bcrypt.hash(temporaryPassword, 10);
+    const password = await bcrypt.hash(req.body.password || temporaryPassword, 10);
     const user = await AdminUser.create({
       name: req.body.name,
       email: req.body.email,
@@ -68,7 +70,7 @@ export async function createStaff(req, res) {
       role: req.body.role || "Staff",
       status: req.body.status || "Active",
       password,
-      mustChangePassword: true,
+      mustChangePassword: !hasSuppliedPassword,
     });
     return res.status(201).json({
       status: true,
@@ -93,6 +95,10 @@ export async function updateStaff(req, res) {
     if (field in req.body) updates[field] = req.body[field];
   }
   if (req.user?.role !== "Admin") delete updates.role;
+  if ("password" in req.body) {
+    updates.password = await bcrypt.hash(String(req.body.password), 10);
+    updates.mustChangePassword = false;
+  }
 
   try {
     const user = await AdminUser.findByIdAndUpdate(req.params.id, updates, {

@@ -24,6 +24,7 @@ export default function StaffModal() {
   const saving = busyAction === "saveStaffMember"
   const uploading = busyAction === "upload:staff"
   const busy = saving || uploading
+  const isNew = !staff.some((member) => member.id === staffDraft?.id)
 
   if (!staffDraft) return null
 
@@ -42,9 +43,7 @@ export default function StaffModal() {
           <div>
             <p className="section-label">TEAM ACCOUNT</p>
             <h2 id="admin-staff-modal-title">
-              {staff.some((member) => member.id === staffDraft.id)
-                ? "Edit team member"
-                : "Create new admin"}
+              {isNew ? "Create new admin" : "Edit team member"}
             </h2>
           </div>
           <button
@@ -102,6 +101,33 @@ export default function StaffModal() {
               />
               <FieldError id="staff-email-error" message={formErrors.email} />
             </label>
+            {isNew && (
+              <label className="full">
+                <span>PASSWORD</span>
+                <input
+                  required
+                  type="password"
+                  minLength={8}
+                  autoComplete="new-password"
+                  value={staffDraft.password ?? ""}
+                  aria-invalid={Boolean(formErrors.password)}
+                  aria-describedby={
+                    formErrors.password ? "staff-password-error" : undefined
+                  }
+                  onChange={(event) => {
+                    clearFormError("password")
+                    setStaffDraft({
+                      ...staffDraft,
+                      password: event.target.value,
+                    })
+                  }}
+                />
+                <FieldError
+                  id="staff-password-error"
+                  message={formErrors.password}
+                />
+              </label>
+            )}
             <label>
               <span>PHONE NUMBER</span>
               <input
@@ -181,9 +207,9 @@ export default function StaffModal() {
             </label>
           </div>
           <div className="admin-account-note">
-            Authentication is not connected in this preview. Account
-            passwords and secure permissions should be configured when a
-            backend authentication service is added.
+            {isNew
+              ? "Choose a password with at least 8 characters. Share the sign-in details securely."
+              : "Leave account fields unchanged to keep the current password."}
           </div>
           <FieldError
             id="staff-form-error"

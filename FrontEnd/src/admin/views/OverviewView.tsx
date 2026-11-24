@@ -4,6 +4,9 @@ import { useSiteData } from "@/shared/context/SiteDataContext"
 export default function OverviewView() {
   const { products, galleryItems } = useSiteData()
   const { productInquiries, generalInquiries, setView } = useAdmin()
+  const newInquiryCount =
+    productInquiries.filter((item) => item.status === "New").length +
+    generalInquiries.filter((item) => item.status === "New").length
 
   return (
     <div className="admin-view">
@@ -25,9 +28,7 @@ export default function OverviewView() {
             note: "Published archive",
           },
           {
-            value:
-              productInquiries.filter((item) => item.status === "New").length +
-              2,
+            value: newInquiryCount,
             label: "New inquiries",
             note: "Awaiting review",
           },
@@ -58,7 +59,7 @@ export default function OverviewView() {
           </div>
           <div className="admin-table">
             {generalInquiries.slice(0, 3).map((inquiry) => (
-              <div key={inquiry.name} className="admin-table-row">
+              <div key={inquiry.id} className="admin-table-row">
                 <span className="admin-avatar">{inquiry.name.charAt(0)}</span>
                 <div>
                   <strong>{inquiry.name}</strong>

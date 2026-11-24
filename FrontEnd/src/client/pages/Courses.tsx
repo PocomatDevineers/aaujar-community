@@ -1,8 +1,10 @@
 import { useState } from "react"
 import { useNavigate } from "react-router"
-import { I, COURSES } from "@/shared/data/data"
+import { I } from "@/shared/data/data"
+import { useSiteData } from "@/shared/context/SiteDataContext"
 
 export default function Courses() {
+  const { courses } = useSiteData()
   const nav = useNavigate()
   const go = (p: string) => {
     nav(p)
@@ -134,7 +136,7 @@ export default function Courses() {
           </div>
           {/* Course list */}
           <div style={{ position: "relative" }}>
-            {COURSES.map((c) => (
+            {courses.map((c) => (
               <div
                 key={c.slug}
                 onMouseEnter={() => setHoveredCourse(c.slug)}

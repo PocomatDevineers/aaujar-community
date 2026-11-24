@@ -4,6 +4,8 @@ import Product from "../admin/products/model.js";
 import Category from "../admin/categories/model.js";
 import GalleryItem from "../admin/gallery/model.js";
 import StudentWork from "../admin/studentWorks/model.js";
+import Course from "../admin/courses/model.js";
+import Article from "../admin/articles/model.js";
 import Setting from "../admin/settings/model.js";
 import ProductInquiry from "../admin/productInquiries/model.js";
 import GeneralInquiry from "../admin/generalInquiries/model.js";
@@ -124,6 +126,32 @@ export async function getStudentWork(req, res) {
     return res.status(404).json({ status: false, message: "Student work not found." });
   }
   res.json({ status: true, data: work });
+}
+
+export async function listCourses(_req, res) {
+  const courses = await Course.find().sort({ order: 1, createdAt: -1 }).lean();
+  res.json({ status: true, data: courses });
+}
+
+export async function getCourse(req, res) {
+  const course = await Course.findOne({ slug: req.params.slug }).lean();
+  if (!course) {
+    return res.status(404).json({ status: false, message: "Course not found." });
+  }
+  res.json({ status: true, data: course });
+}
+
+export async function listArticles(_req, res) {
+  const articles = await Article.find().sort({ order: 1, createdAt: -1 }).lean();
+  res.json({ status: true, data: articles });
+}
+
+export async function getArticle(req, res) {
+  const article = await Article.findOne({ slug: req.params.slug }).lean();
+  if (!article) {
+    return res.status(404).json({ status: false, message: "Article not found." });
+  }
+  res.json({ status: true, data: article });
 }
 
 export async function getSettings(_req, res) {

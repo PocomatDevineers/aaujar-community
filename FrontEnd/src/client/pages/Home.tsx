@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react"
 import { useNavigate } from "react-router"
-import { I, COURSES } from "@/shared/data/data"
+import { I } from "@/shared/data/data"
+import { useSiteData } from "@/shared/context/SiteDataContext"
 
 function useReveal(cls = "reveal") {
   const ref = useRef<HTMLDivElement>(null)
@@ -23,6 +24,7 @@ function useReveal(cls = "reveal") {
 }
 
 export default function Home() {
+  const { courses } = useSiteData()
   const nav = useNavigate()
   const go = (p: string) => {
     nav(p)
@@ -546,7 +548,7 @@ export default function Home() {
               gap: 2,
             }}
           >
-            {COURSES.slice(0, 3).map((c) => (
+            {courses.slice(0, 3).map((c) => (
               <div
                 key={c.slug}
                 className="group"

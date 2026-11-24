@@ -8,6 +8,7 @@
     "start": "node index.js",
     "seed:admin": "node src/admin/auth/seed.js",
     "seed:demo": "node scripts/seed-demo-data.js",
+    "seed:content": "node scripts/seed-content.js",
     "migrate:staff": "node src/admin/auth/migrateStaff.js",
     "test:email": "node scripts/test-email.js",
     "test:smoke": "node scripts/smoke-test.js"

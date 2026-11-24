@@ -19,6 +19,8 @@ import {
 import { getGalleryItems, type GalleryItem } from "@/shared/data/galleryItems"
 import { getStoredProducts, type Product } from "@/shared/data/products"
 import { getStudentWorks, type StudentWorkGroup } from "@/shared/data/studentWorks"
+import { getCourses, type Course } from "@/shared/data/courses"
+import { getArticles, type Article } from "@/shared/data/articles"
 
 type SiteDataContextValue = {
   products: Product[]
@@ -27,6 +29,10 @@ type SiteDataContextValue = {
   setGalleryItems: Dispatch<SetStateAction<GalleryItem[]>>
   studentWorks: StudentWorkGroup[]
   setStudentWorks: Dispatch<SetStateAction<StudentWorkGroup[]>>
+  courses: Course[]
+  setCourses: Dispatch<SetStateAction<Course[]>>
+  articles: Article[]
+  setArticles: Dispatch<SetStateAction<Article[]>>
   settings: BusinessSettings
   setSettings: Dispatch<SetStateAction<BusinessSettings>>
   productCategories: string[]
@@ -47,6 +53,8 @@ export function SiteDataProvider({ children }: { children: ReactNode }) {
   const [studentWorks, setStudentWorks] = useState<StudentWorkGroup[]>(() =>
     getStudentWorks(),
   )
+  const [courses, setCourses] = useState<Course[]>(() => getCourses())
+  const [articles, setArticles] = useState<Article[]>(() => getArticles())
   const [settings, setSettings] = useState<BusinessSettings>(() =>
     getBusinessSettings(),
   )
@@ -69,6 +77,8 @@ export function SiteDataProvider({ children }: { children: ReactNode }) {
     setProducts(nextProducts)
     setGalleryItems(nextGalleryItems)
     setStudentWorks(getStudentWorks())
+    setCourses(getCourses())
+    setArticles(getArticles())
     setSettings(getBusinessSettings())
     setProductCategories(
       mergeCategories(
@@ -93,6 +103,10 @@ export function SiteDataProvider({ children }: { children: ReactNode }) {
         setGalleryItems,
         studentWorks,
         setStudentWorks,
+        courses,
+        setCourses,
+        articles,
+        setArticles,
         settings,
         setSettings,
         productCategories,
@@ -116,7 +130,9 @@ export function useSiteData() {
   return context
 }
 
+export type { Article, ArticleSection } from "@/shared/data/articles"
 export type { BusinessSettings } from "@/shared/data/businessSettings"
+export type { Course } from "@/shared/data/courses"
 export type { GalleryItem } from "@/shared/data/galleryItems"
 export type { Product } from "@/shared/data/products"
 export type { StudentWorkGroup } from "@/shared/data/studentWorks"

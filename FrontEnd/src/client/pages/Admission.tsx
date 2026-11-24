@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react"
-import { I, COURSES } from "@/shared/data/data"
+import { I } from "@/shared/data/data"
+import { useSiteData } from "@/shared/context/SiteDataContext"
 import { storeGeneralInquiry } from "@/shared/data/generalInquiries"
 import FormStatusModal from "@/shared/components/FormStatusModal"
 import HoneypotField from "@/shared/components/HoneypotField"
@@ -41,6 +42,7 @@ const STEPS = [
 ]
 
 export default function Admission() {
+  const { courses } = useSiteData()
   const [form, setForm] = useState(EMPTY_FORM)
   const [honeypot, setHoneypot] = useState("")
   const [submitStatus, setSubmitStatus] = useState<"success" | "error" | null>(
@@ -426,7 +428,7 @@ export default function Admission() {
                 }}
               >
                 <option value="">Select a course...</option>
-                {COURSES.map((c) => (
+                {courses.map((c) => (
                   <option key={c.slug} value={c.title}>
                     {c.title}
                   </option>

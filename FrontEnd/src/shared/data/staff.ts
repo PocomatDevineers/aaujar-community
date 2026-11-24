@@ -1,5 +1,4 @@
 import { apiDelete, apiPatch, apiPost } from "@/shared/utils/api"
-import { DEMO_DATA_ENABLED } from "@/shared/utils/demoData"
 
 const STORAGE_KEY = "aaujar-admin-staff"
 
@@ -14,38 +13,7 @@ export type StaffMember = {
   avatar: string
 }
 
-export const DEFAULT_STAFF: StaffMember[] = [
-  {
-    id: "1",
-    name: "Ajita",
-    email: "ajita@aaujarbyajita.com.np",
-    phone: "+977 9800000000",
-    role: "Admin",
-    jobTitle: "Founder & Creative Director",
-    status: "Active",
-    avatar: "",
-  },
-  {
-    id: "2",
-    name: "Maya Gurung",
-    email: "maya@aaujarbyajita.com.np",
-    phone: "+977 9800000001",
-    role: "Staff",
-    jobTitle: "Studio Coordinator",
-    status: "Active",
-    avatar: "",
-  },
-  {
-    id: "3",
-    name: "Ritu Thapa",
-    email: "ritu@aaujarbyajita.com.np",
-    phone: "+977 9800000002",
-    role: "Staff",
-    jobTitle: "Admissions Coordinator",
-    status: "Active",
-    avatar: "",
-  },
-]
+export type StaffDraft = StaffMember & { password?: string }
 
 export function setCachedStaff(members: StaffMember[]) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(members))
@@ -54,15 +22,20 @@ export function setCachedStaff(members: StaffMember[]) {
 export function getStaff(): StaffMember[] {
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
-    return stored ? JSON.parse(stored) : DEMO_DATA_ENABLED ? DEFAULT_STAFF : []
+    if (!stored) return []
+    const parsed = JSON.parse(stored) as StaffMember[]
+    const invalid =
+      !Array.isArray(parsed) ||
+      parsed.some((member) => !member.id || member.id === "undefined")
+    return invalid ? [] : parsed
   } catch {
-    return DEMO_DATA_ENABLED ? DEFAULT_STAFF : []
+    return []
   }
 }
 
 export function fromApiStaff(item: Record<string, unknown>): StaffMember {
   return {
-    id: String(item._id),
+    id: String(item.id ?? item._id ?? ""),
     name: String(item.name ?? ""),
     email: String(item.email ?? ""),
     phone: String(item.phone ?? ""),
@@ -73,7 +46,7 @@ export function fromApiStaff(item: Record<string, unknown>): StaffMember {
   }
 }
 
-const toApiStaff = (member: StaffMember) => ({
+const toApiStaff = (member: StaffMember, password?: string) => ({
   name: member.name,
   email: member.email,
   phone: member.phone,
@@ -81,14 +54,15 @@ const toApiStaff = (member: StaffMember) => ({
   jobTitle: member.jobTitle,
   status: member.status,
   avatar: member.avatar,
+  ...(password ? { password } : {}),
 })
 
 const isApiId = (id: string) => /^[0-9a-fA-F]{24}$/.test(id)
 
-export async function createStaffRecord(member: StaffMember) {
+export async function createStaffRecord(member: StaffMember, password?: string) {
   const response = await apiPost<Record<string, unknown>>(
     "/admin/staff",
-    toApiStaff(member),
+    toApiStaff(member, password),
   )
   const saved = fromApiStaff(response.data)
   const next = [saved, ...getStaff().filter((item) => item.id !== saved.id)]
@@ -96,23 +70,20 @@ export async function createStaffRecord(member: StaffMember) {
   return { member: saved, temporaryPassword: response.temporaryPassword || "" }
 }
 
-async function syncStaff(previous: StaffMember[], next: StaffMember[]) {
-  const previousIds = new Set(previous.map((member) => member.id))
-  const nextIds = new Set(next.map((member) => member.id))
-  await Promise.all([
-    ...next
-      .filter((member) => isApiId(member.id) && previousIds.has(member.id))
-      .map((member) =>
-        apiPatch(`/admin/staff/${member.id}`, toApiStaff(member)),
-      ),
-    ...previous
-      .filter((member) => isApiId(member.id) && !nextIds.has(member.id))
-      .map((member) => apiDelete(`/admin/staff/${member.id}`)),
-  ])
+export async function updateStaffRecord(member: StaffMember) {
+  if (isApiId(member.id)) {
+    await apiPatch(`/admin/staff/${member.id}`, toApiStaff(member))
+  }
+  const next = getStaff().map((item) =>
+    item.id === member.id ? member : item,
+  )
+  setCachedStaff(next)
+  return next
 }
 
-export async function storeStaff(members: StaffMember[]) {
-  const previous = getStaff()
-  await syncStaff(previous, members)
-  setCachedStaff(members)
+export async function deleteStaffRecord(id: string) {
+  if (isApiId(id)) await apiDelete(`/admin/staff/${id}`)
+  const next = getStaff().filter((item) => item.id !== id)
+  setCachedStaff(next)
+  return next
 }

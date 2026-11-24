@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef } from "react"
 import { useLocation } from "react-router"
-import { useSiteData } from "@/shared/context/SiteDataContext"
-import { ARTICLES, COURSES } from "@/shared/data/data"
+import {
+  useSiteData,
+  type Article,
+  type Course,
+} from "@/shared/context/SiteDataContext"
 import type { StudentWorkGroup } from "@/shared/data/studentWorks"
 
 type PageMeta = {
@@ -95,7 +98,12 @@ function decodeSlug(slug: string) {
   }
 }
 
-function resolveMeta(pathname: string, studentWorks: StudentWorkGroup[]): RouteMeta {
+function resolveMeta(
+  pathname: string,
+  studentWorks: StudentWorkGroup[],
+  courses: Course[],
+  articles: Article[],
+): RouteMeta {
   const path = normalizePath(pathname)
 
   if (path.startsWith("/admin")) {
@@ -108,7 +116,7 @@ function resolveMeta(pathname: string, studentWorks: StudentWorkGroup[]): RouteM
   const segments = path.split("/").filter(Boolean)
 
   if (segments[0] === "courses" && segments.length > 1) {
-    const course = COURSES.find((item) => item.slug === decodeSlug(segments[1]))
+    const course = courses.find((item) => item.slug === decodeSlug(segments[1]))
     return {
       ...(course
         ? {
@@ -138,7 +146,7 @@ function resolveMeta(pathname: string, studentWorks: StudentWorkGroup[]): RouteM
   }
 
   if (segments[0] === "journal" && segments.length > 1) {
-    const article = ARTICLES.find(
+    const article = articles.find(
       (item) => item.slug === decodeSlug(segments[1]),
     )
     return {
@@ -182,10 +190,10 @@ function setCanonical(pathname: string) {
 
 export function useRouteMeta() {
   const { pathname } = useLocation()
-  const { studentWorks } = useSiteData()
+  const { studentWorks, courses, articles } = useSiteData()
   const meta = useMemo(
-    () => resolveMeta(pathname, studentWorks),
-    [pathname, studentWorks],
+    () => resolveMeta(pathname, studentWorks, courses, articles),
+    [pathname, studentWorks, courses, articles],
   )
   const initialRobots = useRef<Map<HTMLMetaElement, string> | null>(null)
 

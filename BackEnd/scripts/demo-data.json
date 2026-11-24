@@ -438,38 +438,6 @@
       ]
     }
   ],
-  "staff": [
-    {
-      "id": "1",
-      "name": "Ajita",
-      "email": "ajita@aaujarbyajita.com.np",
-      "phone": "+977 9800000000",
-      "role": "Admin",
-      "jobTitle": "Founder & Creative Director",
-      "status": "Active",
-      "avatar": ""
-    },
-    {
-      "id": "2",
-      "name": "Maya Gurung",
-      "email": "maya@aaujarbyajita.com.np",
-      "phone": "+977 9800000001",
-      "role": "Staff",
-      "jobTitle": "Studio Coordinator",
-      "status": "Active",
-      "avatar": ""
-    },
-    {
-      "id": "3",
-      "name": "Ritu Thapa",
-      "email": "ritu@aaujarbyajita.com.np",
-      "phone": "+977 9800000002",
-      "role": "Staff",
-      "jobTitle": "Admissions Coordinator",
-      "status": "Active",
-      "avatar": ""
-    }
-  ],
   "productCategories": ["READY TO WEAR", "EVENING WEAR", "FESTIVE WEAR", "COUTURE", "HERITAGE EDIT"],
   "galleryCategories": ["STUDIO", "RUNWAY", "WORKSHOPS", "STUDENT LIFE", "FASHION", "BEHIND THE SCENES"]
 }

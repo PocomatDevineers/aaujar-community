@@ -1,16 +1,13 @@
 import "../src/utils/env.js";
-import crypto from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
 import { connectDB } from "../src/utils/db.js";
 import Product from "../src/admin/products/model.js";
 import Category from "../src/admin/categories/model.js";
 import GalleryItem from "../src/admin/gallery/model.js";
 import StudentWork from "../src/admin/studentWorks/model.js";
-import AdminUser from "../src/admin/auth/model.js";
 
 const demoPath = path.join(path.dirname(fileURLToPath(import.meta.url)), "demo-data.json");
 const demo = JSON.parse(await readFile(demoPath, "utf8"));
@@ -102,34 +99,11 @@ async function seed() {
     ),
   ));
 
-  const disabledPassword = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 10);
-  const staffResults = await Promise.all(demo.staff.map(member =>
-    AdminUser.updateOne(
-      { email: member.email.toLowerCase() },
-      {
-        $setOnInsert: {
-          name: member.name,
-          email: member.email.toLowerCase(),
-          password: disabledPassword,
-          phone: member.phone || "",
-          jobTitle: member.jobTitle || "",
-          avatar: member.avatar || "",
-          role: member.role === "Admin" ? "Admin" : "Staff",
-          status: "Inactive",
-          mustChangePassword: false,
-          legacyStaffId: member.id,
-        },
-      },
-      { upsert: true },
-    ),
-  ));
-
   console.log("Demo data seeded:");
   console.log(`  products: ${countUpserted(productResults)} new / ${demo.products.length} expected`);
   console.log(`  categories: ${countUpserted(categoryResults)} new / 11 expected`);
   console.log(`  gallery items: ${countUpserted(galleryResults)} new / ${demo.galleryItems.length} expected`);
   console.log(`  student works: ${countUpserted(studentWorkResults)} new / ${demo.studentWorks.length} expected`);
-  console.log(`  staff profiles: ${countUpserted(staffResults)} new / ${demo.staff.length} expected (inactive, no usable password)`);
 
   await mongoose.disconnect();
 }

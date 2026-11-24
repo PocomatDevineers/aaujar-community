@@ -6,6 +6,7 @@ export default function AdminHeader() {
   const navigate = useNavigate()
   const {
     title,
+    currentUser,
     notificationTotal,
     notificationOpen,
     toggleNotifications,
@@ -28,7 +29,7 @@ export default function AdminHeader() {
         <h1>{title}</h1>
       </div>
       <div className="admin-header-actions">
-        <p>Welcome, Ajita</p>
+        <p>Welcome, {currentUser?.name || "Admin"}</p>
         <div className="admin-notification-center">
           <button
             type="button"

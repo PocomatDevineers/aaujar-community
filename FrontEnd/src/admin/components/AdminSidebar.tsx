@@ -11,9 +11,13 @@ export default function AdminSidebar() {
     NAV_ITEMS,
     view,
     setView,
+    isAdmin,
     notificationOpen,
     closeNotifications,
   } = useAdmin()
+  const visibleNavItems = isAdmin
+    ? NAV_ITEMS
+    : NAV_ITEMS.filter((item) => item.id !== "staff")
 
   return (
     <aside className="admin-sidebar">
@@ -78,7 +82,7 @@ export default function AdminSidebar() {
         }
         aria-label="Admin navigation"
       >
-        {NAV_ITEMS.map((item) => (
+        {visibleNavItems.map((item) => (
           <button
             key={item.id}
             type="button"
@@ -99,7 +103,7 @@ export default function AdminSidebar() {
       </nav>
       <div className="admin-sidebar-footer">
         <span className="admin-status-dot" />
-        Local preview
+        Live site
       </div>
     </aside>
   )

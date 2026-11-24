@@ -38,10 +38,18 @@ import {
   storeStudentWorks,
   type StudentWorkGroup,
 } from "@/shared/data/studentWorks"
+import { storeCourses, type Course } from "@/shared/data/courses"
+import {
+  storeArticles,
+  type Article,
+  type ArticleSection,
+} from "@/shared/data/articles"
 import {
   createStaffRecord,
+  deleteStaffRecord,
   getStaff,
-  storeStaff,
+  updateStaffRecord,
+  type StaffDraft,
   type StaffMember,
 } from "@/shared/data/staff"
 import {
@@ -50,7 +58,6 @@ import {
 } from "@/shared/data/categories"
 import {
   deleteGeneralInquiry,
-  getDeletedGeneralInquiryIds,
   getGeneralInquiries,
   updateGeneralInquiryStatus,
   type GeneralInquiry,
@@ -84,6 +91,8 @@ export type AdminView =
   | "products"
   | "gallery"
   | "student-work"
+  | "courses"
+  | "journal"
   | "inquiries"
   | "staff"
   | "subscribers"
@@ -99,6 +108,8 @@ export type GalleryDraft = Omit<GalleryItem, "id" | "w" | "h" | "productId"> & {
   productId: string
 }
 export type StudentWorkDraft = StudentWorkGroup
+export type CourseDraft = Course
+export type ArticleDraft = Article
 export type AdminFeedback = {
   status: "success" | "error"
   title: string
@@ -134,75 +145,12 @@ export const NAV_ITEMS: { id: AdminView; label: string; index: string }[] = [
   { id: "products", label: "Products", index: "02" },
   { id: "gallery", label: "Gallery", index: "03" },
   { id: "student-work", label: "Student Work", index: "04" },
-  { id: "inquiries", label: "Inquiries", index: "05" },
-  { id: "staff", label: "Staff", index: "06" },
-  { id: "subscribers", label: "Subscribers", index: "07" },
-  { id: "settings", label: "Settings", index: "08" },
-]
-
-const INQUIRIES: GeneralInquiry[] = [
-  {
-    id: "1",
-    name: "Maya Gurung",
-    email: "maya@example.com",
-    phone: "+977 9801000001",
-    subject: "Advanced Fashion Design",
-    date: "Today",
-    status: "New",
-    course: "Advanced Fashion Design",
-    educationalBackground: "Bachelor's degree in Fine Arts",
-    portfolio: "https://example.com/maya-portfolio",
-    motivation:
-      "I want to develop a professional collection rooted in Nepali textiles and strengthen my garment construction skills.",
-    message:
-      "I would like to know about the next intake, class schedule and admission requirements.",
-  },
-  {
-    id: "2",
-    name: "Nisha Thapa",
-    email: "nisha@example.com",
-    phone: "+977 9801000002",
-    subject: "Admission consultation",
-    date: "Yesterday",
-    status: "New",
-    course: "Basic Fashion Design",
-    educationalBackground: "Higher secondary education",
-    portfolio: "",
-    motivation:
-      "I am beginning my design journey and want to build strong foundational skills.",
-    message:
-      "Could I arrange a studio consultation before submitting my application?",
-  },
-  {
-    id: "3",
-    name: "Anjali Rai",
-    email: "anjali@example.com",
-    phone: "+977 9801000003",
-    subject: "Basic Fashion Design",
-    date: "12 Sep",
-    status: "Reviewed",
-    course: "Basic Fashion Design",
-    educationalBackground: "Diploma in Visual Communication",
-    portfolio: "https://example.com/anjali-design",
-    motivation: "I want to translate my illustration practice into garments.",
-    message:
-      "Please share the course fee and materials list for the foundation programme.",
-  },
-  {
-    id: "4",
-    name: "Sujata K.C.",
-    email: "sujata@example.com",
-    phone: "+977 9801000004",
-    subject: "Custom studio order",
-    date: "10 Sep",
-    status: "Reviewed",
-    course: "",
-    educationalBackground: "",
-    portfolio: "",
-    motivation: "",
-    message:
-      "I am interested in commissioning a custom outfit for an upcoming event.",
-  },
+  { id: "courses", label: "Courses", index: "05" },
+  { id: "journal", label: "Journal", index: "06" },
+  { id: "inquiries", label: "Inquiries", index: "07" },
+  { id: "staff", label: "Staff", index: "08" },
+  { id: "subscribers", label: "Subscribers", index: "09" },
+  { id: "settings", label: "Settings", index: "10" },
 ]
 
 const EMPTY_PRODUCT: ProductDraft = {
@@ -226,6 +174,7 @@ function productPriceValue(price: string) {
 type AdminContextValue = {
   NAV_ITEMS: typeof NAV_ITEMS
   title: string
+  currentUser: AdminSessionUser | null
   isAdmin: boolean
   view: AdminView
   setView: Dispatch<SetStateAction<AdminView>>
@@ -255,8 +204,12 @@ type AdminContextValue = {
   setGalleryDraft: Dispatch<SetStateAction<GalleryDraft | null>>
   studentWorkDraft: StudentWorkDraft | null
   setStudentWorkDraft: Dispatch<SetStateAction<StudentWorkDraft | null>>
-  staffDraft: StaffMember | null
-  setStaffDraft: Dispatch<SetStateAction<StaffMember | null>>
+  courseDraft: CourseDraft | null
+  setCourseDraft: Dispatch<SetStateAction<CourseDraft | null>>
+  articleDraft: ArticleDraft | null
+  setArticleDraft: Dispatch<SetStateAction<ArticleDraft | null>>
+  staffDraft: StaffDraft | null
+  setStaffDraft: Dispatch<SetStateAction<StaffDraft | null>>
   passwordForm: {
     currentPassword: string
     newPassword: string
@@ -375,6 +328,28 @@ type AdminContextValue = {
   saveStudentWork: (event: FormEvent) => Promise<void> | void
   deleteStudentWork: (slug: string) => Promise<void> | void
   deleteStudentWorkImage: (image: string, index: number) => Promise<void> | void
+  openNewCourse: () => void
+  openEditCourse: (course: Course) => void
+  saveCourse: (event: FormEvent) => Promise<void> | void
+  deleteCourse: (slug: string) => Promise<void> | void
+  handleCourseImages: (
+    event: ChangeEvent<HTMLInputElement>,
+  ) => Promise<void> | void
+  removeCourseImage: (image: string, index: number) => void
+  openNewArticle: () => void
+  openEditArticle: (article: Article) => void
+  saveArticle: (event: FormEvent) => Promise<void> | void
+  deleteArticle: (slug: string) => Promise<void> | void
+  handleArticleImage: (
+    event: ChangeEvent<HTMLInputElement>,
+  ) => Promise<void> | void
+  addArticleSection: () => void
+  updateArticleSection: (
+    index: number,
+    patch: Partial<ArticleSection>,
+  ) => void
+  removeArticleSection: (index: number) => void
+  toggleArticleFeatured: (slug: string) => Promise<void> | void
   changeInquiryStatus: (
     status: "New" | "Reviewed" | "Completed" | "Cancelled",
   ) => Promise<void> | void
@@ -400,24 +375,20 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     getProductInquiries(),
   )
   const [generalInquiries, setGeneralInquiries] = useState<GeneralInquiry[]>(
-    () => {
-      const deletedIds = new Set(getDeletedGeneralInquiryIds())
-      return [
-        ...getGeneralInquiries(),
-        ...INQUIRIES.filter((inquiry) => !deletedIds.has(inquiry.id)),
-      ]
-    },
+    () => getGeneralInquiries(),
   )
   const [inquiryDetail, setInquiryDetail] = useState<InquiryDetail | null>(null)
   const [staff, setStaff] = useState<StaffMember[]>(() => getStaff())
   const [subscribers, setSubscribers] = useState<Subscriber[]>(() =>
     getSubscribers(),
   )
-  const [staffDraft, setStaffDraft] = useState<StaffMember | null>(null)
+  const [staffDraft, setStaffDraft] = useState<StaffDraft | null>(null)
   const [productDraft, setProductDraft] = useState<ProductDraft | null>(null)
   const [galleryDraft, setGalleryDraft] = useState<GalleryDraft | null>(null)
   const [studentWorkDraft, setStudentWorkDraft] =
     useState<StudentWorkDraft | null>(null)
+  const [courseDraft, setCourseDraft] = useState<CourseDraft | null>(null)
+  const [articleDraft, setArticleDraft] = useState<ArticleDraft | null>(null)
   const [adminFeedback, setAdminFeedback] = useState<AdminFeedback | null>(null)
   const [busyAction, setBusyAction] = useState<string | null>(null)
   const busyActionRef = useRef<string | null>(null)
@@ -509,6 +480,10 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     setGalleryItems,
     studentWorks,
     setStudentWorks,
+    courses,
+    setCourses,
+    articles,
+    setArticles,
     settings,
     setSettings,
     productCategories,
@@ -735,6 +710,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       !productDraft &&
       !galleryDraft &&
       !studentWorkDraft &&
+      !courseDraft &&
+      !articleDraft &&
       !inquiryDetail &&
       !staffDraft
     )
@@ -744,6 +721,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         setProductDraft(null)
         setGalleryDraft(null)
         setStudentWorkDraft(null)
+        setCourseDraft(null)
+        setArticleDraft(null)
         setInquiryDetail(null)
         setStaffDraft(null)
       }
@@ -755,7 +734,15 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       document.body.style.overflow = previousOverflow
       window.removeEventListener("keydown", onKeyDown)
     }
-  }, [productDraft, galleryDraft, studentWorkDraft, inquiryDetail, staffDraft])
+  }, [
+    productDraft,
+    galleryDraft,
+    studentWorkDraft,
+    courseDraft,
+    articleDraft,
+    inquiryDetail,
+    staffDraft,
+  ])
 
   const openNewProduct = () => {
     setProductDraft({ ...EMPTY_PRODUCT, category: productCategories[0] ?? "" })
@@ -1386,6 +1373,315 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     })
   }
 
+  const openNewCourse = () => {
+    setCourseDraft({
+      slug: `course-${Date.now()}`,
+      num: String(courses.length + 1).padStart(2, "0"),
+      title: "",
+      tagline: "",
+      image: "",
+      heroImage: "",
+      duration: "",
+      description: "",
+      overview: "",
+      learn: [],
+      curriculum: [],
+      projects: [],
+      skills: [],
+      careers: [],
+      requirements: "",
+      outcomes: "",
+      admission: "",
+      images: [],
+      order: courses.length + 1,
+    })
+  }
+
+  const openEditCourse = (course: Course) => {
+    setCourseDraft({
+      ...course,
+      learn: [...course.learn],
+      curriculum: [...course.curriculum],
+      projects: [...course.projects],
+      skills: [...course.skills],
+      careers: [...course.careers],
+      images: [...course.images],
+    })
+  }
+
+  const saveCourse = (event: FormEvent) => {
+    event.preventDefault()
+    if (!courseDraft) return
+    const slug = courseDraft.slug.trim().toLowerCase()
+    if (!slug || !courseDraft.title.trim()) {
+      setFieldError("courseForm", "A slug and course title are required.")
+      return
+    }
+    clearFormError("courseForm")
+
+    const saved: Course = {
+      ...courseDraft,
+      slug,
+      title: courseDraft.title.trim(),
+      image: courseDraft.image || I.sketch,
+      heroImage: courseDraft.heroImage || courseDraft.image || I.sketch,
+      order: Math.max(1, Number(courseDraft.order) || 1),
+    }
+    const existing = courses.some((item) => item.slug === slug)
+    const next = existing
+      ? courses.map((item) => (item.slug === slug ? saved : item))
+      : [saved, ...courses]
+
+    return runAction("saveCourse", async () => {
+      try {
+        const synced = await storeCourses(next)
+        setCourses(synced)
+        setCourseDraft(null)
+        setAdminFeedback({
+          status: "success",
+          title: existing ? "Course updated." : "Course created.",
+          message: `${saved.title} was saved successfully.`,
+        })
+      } catch {
+        setFieldError(
+          "courseForm",
+          "The course could not be saved. Check the slug and try again.",
+        )
+        setAdminFeedback({
+          status: "error",
+          title: "Course could not be saved.",
+          message: "The change could not be saved. Please try again.",
+        })
+      }
+    })
+  }
+
+  const deleteCourse = (slug: string) => {
+    const course = courses.find((item) => item.slug === slug)
+    const next = courses.filter((item) => item.slug !== slug)
+    return runAction("deleteCourse", async () => {
+      try {
+        const synced = await storeCourses(next)
+        setCourses(synced)
+        setAdminFeedback({
+          status: "success",
+          title: "Course deleted.",
+          message: `${course?.title ?? "The selected course"} was removed.`,
+        })
+      } catch {
+        setAdminFeedback({
+          status: "error",
+          title: "Course could not be deleted.",
+          message: "The change could not be saved. Please try again.",
+        })
+      }
+    })
+  }
+
+  const handleCourseImages = (event: ChangeEvent<HTMLInputElement>) =>
+    runAction("upload:course", async () => {
+      const files = Array.from(event.target.files ?? [])
+      if (!files.length) return
+      const images = await Promise.all(files.map(resolveImageValue))
+      setCourseDraft((current) =>
+        current
+          ? {
+              ...current,
+              image: current.image || images[0],
+              heroImage: current.heroImage || images[0],
+              images: [...current.images, ...images],
+            }
+          : current,
+      )
+    })
+
+  const removeCourseImage = (image: string, index: number) => {
+    if (!courseDraft) return
+    const images = courseDraft.images.filter(
+      (_image, imageIndex) => imageIndex !== index,
+    )
+    setCourseDraft({
+      ...courseDraft,
+      images,
+      image:
+        courseDraft.image === image ? (images[0] ?? "") : courseDraft.image,
+      heroImage:
+        courseDraft.heroImage === image
+          ? (images[0] ?? "")
+          : courseDraft.heroImage,
+    })
+  }
+
+  const openNewArticle = () => {
+    setArticleDraft({
+      slug: `article-${Date.now()}`,
+      title: "",
+      category: "",
+      date: "",
+      image: "",
+      featured: false,
+      excerpt: "",
+      readTime: "",
+      sections: [],
+      order: articles.length + 1,
+    })
+  }
+
+  const openEditArticle = (article: Article) => {
+    setArticleDraft({
+      ...article,
+      sections: article.sections.map((section) => ({ ...section })),
+    })
+  }
+
+  const saveArticle = (event: FormEvent) => {
+    event.preventDefault()
+    if (!articleDraft) return
+    const slug = articleDraft.slug.trim().toLowerCase()
+    if (!slug || !articleDraft.title.trim()) {
+      setFieldError("articleForm", "A slug and article title are required.")
+      return
+    }
+    clearFormError("articleForm")
+
+    const saved: Article = {
+      ...articleDraft,
+      slug,
+      title: articleDraft.title.trim(),
+      category: articleDraft.category.trim().toUpperCase(),
+      image: articleDraft.image || I.sketch,
+      sections: articleDraft.sections.filter(
+        (section) => section.heading.trim() || section.body.trim(),
+      ),
+      order: Math.max(1, Number(articleDraft.order) || 1),
+    }
+    const existing = articles.some((item) => item.slug === slug)
+    const next = existing
+      ? articles.map((item) => (item.slug === slug ? saved : item))
+      : [saved, ...articles]
+
+    return runAction("saveArticle", async () => {
+      try {
+        const synced = await storeArticles(next)
+        setArticles(synced)
+        setArticleDraft(null)
+        setAdminFeedback({
+          status: "success",
+          title: existing ? "Article updated." : "Article created.",
+          message: `${saved.title} was saved successfully.`,
+        })
+      } catch {
+        setFieldError(
+          "articleForm",
+          "The article could not be saved. Check the slug and try again.",
+        )
+        setAdminFeedback({
+          status: "error",
+          title: "Article could not be saved.",
+          message: "The change could not be saved. Please try again.",
+        })
+      }
+    })
+  }
+
+  const deleteArticle = (slug: string) => {
+    const article = articles.find((item) => item.slug === slug)
+    const next = articles.filter((item) => item.slug !== slug)
+    return runAction("deleteArticle", async () => {
+      try {
+        const synced = await storeArticles(next)
+        setArticles(synced)
+        setAdminFeedback({
+          status: "success",
+          title: "Article deleted.",
+          message: `${article?.title ?? "The selected article"} was removed.`,
+        })
+      } catch {
+        setAdminFeedback({
+          status: "error",
+          title: "Article could not be deleted.",
+          message: "The change could not be saved. Please try again.",
+        })
+      }
+    })
+  }
+
+  const handleArticleImage = (event: ChangeEvent<HTMLInputElement>) =>
+    runAction("upload:article", async () => {
+      const file = event.target.files?.[0]
+      if (!file) return
+      const value = await resolveImageValue(file)
+      setArticleDraft((current) =>
+        current ? { ...current, image: value } : current,
+      )
+    })
+
+  const addArticleSection = () => {
+    setArticleDraft((current) =>
+      current
+        ? {
+            ...current,
+            sections: [...current.sections, { heading: "", body: "" }],
+          }
+        : current,
+    )
+  }
+
+  const updateArticleSection = (
+    index: number,
+    patch: Partial<ArticleSection>,
+  ) => {
+    setArticleDraft((current) =>
+      current
+        ? {
+            ...current,
+            sections: current.sections.map((section, sectionIndex) =>
+              sectionIndex === index ? { ...section, ...patch } : section,
+            ),
+          }
+        : current,
+    )
+  }
+
+  const removeArticleSection = (index: number) => {
+    setArticleDraft((current) =>
+      current
+        ? {
+            ...current,
+            sections: current.sections.filter(
+              (_section, sectionIndex) => sectionIndex !== index,
+            ),
+          }
+        : current,
+    )
+  }
+
+  const toggleArticleFeatured = (slug: string) => {
+    const target = articles.find((item) => item.slug === slug)
+    if (!target) return
+    const next = articles.map((item) => ({
+      ...item,
+      featured: item.slug === slug ? !target.featured : false,
+    }))
+    return runAction("toggleArticleFeatured", async () => {
+      try {
+        const synced = await storeArticles(next)
+        setArticles(synced)
+        setAdminFeedback({
+          status: "success",
+          title: target.featured ? "Featured article cleared." : "Article featured.",
+          message: `${target.title} was updated successfully.`,
+        })
+      } catch {
+        setAdminFeedback({
+          status: "error",
+          title: "Featured article could not be updated.",
+          message: "The change could not be saved. Please try again.",
+        })
+      }
+    })
+  }
+
   const changeInquiryStatus = (
     status: "New" | "Reviewed" | "Completed" | "Cancelled",
   ) => {
@@ -1453,13 +1749,17 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     const errors: Record<string, string> = {}
     if (!staffDraft.name.trim()) errors.name = "Full name is required."
     if (!staffDraft.email.trim()) errors.email = "Email address is required."
+    const exists = staff.some((member) => member.id === staffDraft.id)
+    if (!exists && (staffDraft.password ?? "").length < 8) {
+      errors.password = "Password must be at least 8 characters."
+    }
     if (Object.keys(errors).length) {
       setFormErrors((current) => ({ ...current, ...errors }))
       return
     }
     clearFormError("name")
     clearFormError("email")
-    const exists = staff.some((member) => member.id === staffDraft.id)
+    clearFormError("password")
     if (!exists && !isAdmin) {
       setAdminFeedback({
         status: "error",
@@ -1471,21 +1771,22 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     return runAction("saveStaffMember", async () => {
       try {
         if (!exists) {
-          const { member, temporaryPassword } =
-            await createStaffRecord(staffDraft)
+          const { member, temporaryPassword } = await createStaffRecord(
+            staffDraft,
+            staffDraft.password,
+          )
           setStaff((current) => [member, ...current])
           setStaffDraft(null)
           setAdminFeedback({
             status: "success",
             title: "Team account created.",
-            message: `${member.name} can sign in with ${member.email}. Temporary password: ${temporaryPassword}`,
+            message: temporaryPassword
+              ? `${member.name} can sign in with ${member.email}. Temporary password: ${temporaryPassword}`
+              : `${member.name} can sign in with ${member.email} and the password you set.`,
           })
           return
         }
-        const next = staff.map((member) =>
-          member.id === staffDraft.id ? staffDraft : member,
-        )
-        await storeStaff(next)
+        const next = await updateStaffRecord(staffDraft)
         setStaff(next)
         setStaffDraft(null)
         setAdminFeedback({
@@ -1507,21 +1808,23 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   }
 
   const deleteStaffMember = (id: string) => {
-    const next = staff.filter((member) => member.id !== id)
     return runAction("deleteStaffMember", async () => {
       try {
-        await storeStaff(next)
+        const next = await deleteStaffRecord(id)
         setStaff(next)
         setAdminFeedback({
           status: "success",
           title: "Team account deleted.",
           message: "The selected team member was removed successfully.",
         })
-      } catch {
+      } catch (error) {
         setAdminFeedback({
           status: "error",
           title: "Team account could not be deleted.",
-          message: "The change could not be saved. Please try again.",
+          message:
+            error instanceof Error
+              ? error.message
+              : "The change could not be saved. Please try again.",
         })
       }
     })
@@ -1717,6 +2020,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       value={{
         NAV_ITEMS,
         title,
+        currentUser,
         isAdmin,
         view,
         setView,
@@ -1744,6 +2048,10 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         setGalleryDraft,
         studentWorkDraft,
         setStudentWorkDraft,
+        courseDraft,
+        setCourseDraft,
+        articleDraft,
+        setArticleDraft,
         staffDraft,
         setStaffDraft,
         passwordForm,
@@ -1844,6 +2152,21 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         saveStudentWork,
         deleteStudentWork,
         deleteStudentWorkImage,
+        openNewCourse,
+        openEditCourse,
+        saveCourse,
+        deleteCourse,
+        handleCourseImages,
+        removeCourseImage,
+        openNewArticle,
+        openEditArticle,
+        saveArticle,
+        deleteArticle,
+        handleArticleImage,
+        addArticleSection,
+        updateArticleSection,
+        removeArticleSection,
+        toggleArticleFeatured,
         changeInquiryStatus,
         deleteInquiry,
         saveStaffMember,

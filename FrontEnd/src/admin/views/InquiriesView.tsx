@@ -212,7 +212,7 @@ export default function InquiriesView() {
         ) : (
           <div className="admin-inquiry-list">
             {visibleGeneralInquiries.map((inquiry) => (
-              <article key={inquiry.name}>
+              <article key={inquiry.id}>
                 <span className="admin-avatar">
                   {inquiry.name.charAt(0)}
                 </span>

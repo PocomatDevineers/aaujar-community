@@ -95,31 +95,33 @@ export default function StaffView() {
               >
                 {member.status}
               </span>
-              <div className="admin-staff-actions">
-                <button
-                  type="button"
-                  disabled={Boolean(busyAction)}
-                  title={`Edit ${member.name}`}
-                  onClick={() => setStaffDraft({ ...member })}
-                >
-                  EDIT
-                </button>
-                <button
-                  type="button"
-                  disabled={Boolean(busyAction)}
-                  title={`Delete ${member.name}`}
-                  onClick={() =>
-                    setPendingDeletion({
-                      title: `Delete ${member.name}?`,
-                      message:
-                        "This team account will be permanently removed from the staff list.",
-                      onConfirm: () => deleteStaffMember(member.id),
-                    })
-                  }
-                >
-                  DELETE
-                </button>
-              </div>
+              {isAdmin && (
+                <div className="admin-staff-actions">
+                  <button
+                    type="button"
+                    disabled={Boolean(busyAction)}
+                    title={`Edit ${member.name}`}
+                    onClick={() => setStaffDraft({ ...member })}
+                  >
+                    EDIT
+                  </button>
+                  <button
+                    type="button"
+                    disabled={Boolean(busyAction)}
+                    title={`Delete ${member.name}`}
+                    onClick={() =>
+                      setPendingDeletion({
+                        title: `Delete ${member.name}?`,
+                        message:
+                          "This team account will be permanently removed from the staff list.",
+                        onConfirm: () => deleteStaffMember(member.id),
+                      })
+                    }
+                  >
+                    DELETE
+                  </button>
+                </div>
+              )}
             </article>
           ))}
         </div>

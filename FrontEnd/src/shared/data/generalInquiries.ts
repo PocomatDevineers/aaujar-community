@@ -1,7 +1,6 @@
 import { apiDelete, apiPatch, apiPost } from "@/shared/utils/api"
 
 const STORAGE_KEY = "aaujar-general-inquiries"
-const DELETED_IDS_KEY = "aaujar-deleted-general-inquiry-ids"
 
 export type GeneralInquiry = {
   id: string
@@ -85,20 +84,9 @@ export async function updateGeneralInquiryStatus(
   return next
 }
 
-export function getDeletedGeneralInquiryIds(): string[] {
-  try {
-    const stored = localStorage.getItem(DELETED_IDS_KEY)
-    return stored ? JSON.parse(stored) : []
-  } catch {
-    return []
-  }
-}
-
 export async function deleteGeneralInquiry(id: string) {
   await apiDelete(`/admin/general-inquiries/${id}`)
   const next = getGeneralInquiries().filter((inquiry) => inquiry.id !== id)
-  const deletedIds = [...new Set([...getDeletedGeneralInquiryIds(), id])]
   setCachedGeneralInquiries(next)
-  localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(deletedIds))
   return next
 }

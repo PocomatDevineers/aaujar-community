@@ -10,10 +10,10 @@ import {
 
 const router = Router();
 
-router.get("/", listStaff);
-router.get("/:id", getStaff);
+router.get("/", requireAdmin, listStaff);
+router.get("/:id", requireAdmin, getStaff);
 router.post("/", requireAdmin, createStaff);
-router.patch("/:id", updateStaff);
-router.delete("/:id", deleteStaff);
+router.patch("/:id", requireAdmin, updateStaff);
+router.delete("/:id", requireAdmin, deleteStaff);
 
 export default router;
