@@ -31,7 +31,7 @@ export default function Pagination({
               className={page === currentPage ? "active" : ""}
               onClick={() => onPageChange(page)}
               title={`Go to page ${page}`}
-              aria-label={`Go to page ${page}`}
+              aria-label={`Page ${String(page).padStart(2, "0")}`}
               aria-current={page === currentPage ? "page" : undefined}
             >
               {String(page).padStart(2, "0")}

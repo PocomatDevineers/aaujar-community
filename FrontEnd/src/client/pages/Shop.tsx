@@ -28,6 +28,31 @@ function priceValue(price: string) {
   return Number(price.replace(/[^\d.]/g, "")) || 0
 }
 
+function unsplashImage(src: string, width: number, height: number) {
+  if (!src.startsWith("https://images.unsplash.com/")) return src
+  return src
+    .replace(/([?&])w=\d+/, `$1w=${width}`)
+    .replace(/([?&])h=\d+/, `$1h=${height}`)
+}
+
+function productSrcSet(src: string) {
+  if (!src.startsWith("https://images.unsplash.com/")) return undefined
+  return [
+    [360, 480],
+    [480, 640],
+    [720, 960],
+  ]
+    .map(([width, height]) => `${unsplashImage(src, width, height)} ${width}w`)
+    .join(", ")
+}
+
+function studioImage(src: string) {
+  const sized = unsplashImage(src, 400, 300)
+  return sized.includes("q=")
+    ? sized.replace(/([?&])q=\d+/, "$1q=40")
+    : sized.replace(/([?&])auto=format/, "$1auto=format&q=40")
+}
+
 export default function Shop() {
   const [searchParams] = useSearchParams()
   const {
@@ -261,6 +286,9 @@ export default function Shop() {
               "1573879500655-98f2012dd1db?w=1920&h=1080&fit=crop&auto=format"
             }
             alt="Aaujar Collection"
+            width={1920}
+            height={1080}
+            fetchPriority="high"
             style={{
               width: "100%",
               height: "100%",
@@ -290,7 +318,7 @@ export default function Shop() {
         >
           <p
             className="section-label"
-            style={{ color: "var(--muted-brown)", marginBottom: 16 }}
+            style={{ color: "var(--champagne)", marginBottom: 16 }}
           >
             THE AAUJAR COLLECTION
           </p>
@@ -447,9 +475,7 @@ export default function Shop() {
                     background:
                       activeFilter === c ? "var(--charcoal)" : "transparent",
                     color:
-                      activeFilter === c
-                        ? "var(--ivory)"
-                        : "var(--muted-brown)",
+                      activeFilter === c ? "var(--ivory)" : "var(--deep-brown)",
                     border: `1px solid ${
                       activeFilter === c
                         ? "var(--charcoal)"
@@ -462,10 +488,7 @@ export default function Shop() {
                 </button>
               ))}
             </div>
-            <p
-              className="section-label"
-              style={{ color: "var(--muted-brown)", opacity: 0.6 }}
-            >
+            <p className="section-label" style={{ color: "var(--deep-brown)" }}>
               {filtered.length} PIECES
             </p>
           </div>
@@ -476,48 +499,46 @@ export default function Shop() {
               <div
                 key={p.id}
                 style={{
-                  cursor: "pointer",
                   opacity: 0,
                   animation: `fadeUp 0.6s cubic-bezier(0.22,1,0.36,1) ${i * 0.07}s both`,
                 }}
               >
-                {/* Image */}
                 <div
-                  className="img-zoom"
-                  role="button"
-                  tabIndex={0}
-                  title={`View ${p.name}`}
-                  aria-label={`View ${p.name}`}
+                  className="img-zoom shop-product-image"
                   style={{
-                    position: "relative",
-                    overflow: "hidden",
                     background: "var(--champagne)",
                     marginBottom: 16,
                     aspectRatio: "3/4",
-                    cursor: "pointer",
-                  }}
-                  onClick={() => openProduct(p)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault()
-                      openProduct(p)
-                    }
                   }}
                 >
-                  <SmartImage
-                    src={p.image}
-                    alt={p.name}
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                    }}
-                  />
-                  {/* Tag */}
+                  <button
+                    type="button"
+                    className="shop-product-open"
+                    onClick={() => openProduct(p)}
+                    aria-label={`Quick view: ${p.name}`}
+                  >
+                    <SmartImage
+                      src={p.image}
+                      alt={p.name}
+                      width={900}
+                      height={1200}
+                      srcSet={productSrcSet(p.image)}
+                      sizes="(max-width: 480px) 100vw, (max-width: 900px) 50vw, 25vw"
+                      loading="lazy"
+                      decoding="async"
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
+                      }}
+                    />
+                    <span className="shop-quick-view-label">QUICK VIEW</span>
+                  </button>
                   {p.tag && (
                     <span
                       style={{
                         position: "absolute",
+                        zIndex: 3,
                         top: 12,
                         left: 12,
                         background:
@@ -547,10 +568,7 @@ export default function Shop() {
                         ? `Remove ${p.name} from saved pieces`
                         : `Save ${p.name}`
                     }
-                    onClick={(event) => {
-                      event.stopPropagation()
-                      toggleWishlist(p.id)
-                    }}
+                    onClick={() => toggleWishlist(p.id)}
                     aria-label={
                       wishlist.includes(p.id)
                         ? `Remove ${p.name} from saved pieces`
@@ -569,62 +587,17 @@ export default function Shop() {
                       <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
                     </svg>
                   </button>
-                  {/* Quick view overlay */}
-                  <div
-                    style={{
-                      position: "absolute",
-                      inset: 0,
-                      background: "rgba(17,16,16,0)",
-                      transition: "background 0.4s ease",
-                      display: "flex",
-                      alignItems: "flex-end",
-                      padding: 16,
-                    }}
-                    onMouseEnter={(e) =>
-                      ((e.currentTarget as HTMLElement).style.background =
-                        "rgba(17,16,16,0.45)")
-                    }
-                    onMouseLeave={(e) =>
-                      ((e.currentTarget as HTMLElement).style.background =
-                        "rgba(17,16,16,0)")
-                    }
-                  >
-                    <span
-                      style={{
-                        fontFamily: "'DM Sans', sans-serif",
-                        fontSize: "10px",
-                        letterSpacing: "0.18em",
-                        color: "var(--ivory)",
-                        borderBottom: "1px solid var(--ivory)",
-                        paddingBottom: 2,
-                        opacity: 0,
-                        transition: "opacity 0.3s ease",
-                      }}
-                      onMouseEnter={(e) =>
-                        ((e.currentTarget as HTMLElement).style.opacity = "1")
-                      }
-                      onMouseLeave={(e) =>
-                        ((e.currentTarget as HTMLElement).style.opacity = "0")
-                      }
-                    >
-                      QUICK VIEW
-                    </span>
-                  </div>
                 </div>
 
                 {/* Info */}
                 <div>
                   <p
                     className="section-label"
-                    style={{
-                      color: "var(--muted-brown)",
-                      marginBottom: 6,
-                      opacity: 0.7,
-                    }}
+                    style={{ color: "var(--deep-brown)", marginBottom: 6 }}
                   >
                     {p.category}
                   </p>
-                  <h3
+                  <h2
                     style={{
                       fontFamily: "'Playfair Display', serif",
                       color: "var(--charcoal)",
@@ -634,7 +607,7 @@ export default function Shop() {
                     }}
                   >
                     {p.name}
-                  </h3>
+                  </h2>
                   <div className="shop-product-meta">
                     <p>{p.price}</p>
                     <span
@@ -690,7 +663,7 @@ export default function Shop() {
         <div>
           <p
             className="section-label"
-            style={{ color: "var(--muted-brown)", marginBottom: 16 }}
+            style={{ color: "var(--champagne)", marginBottom: 16 }}
           >
             MADE TO ORDER
           </p>
@@ -747,8 +720,12 @@ export default function Shop() {
               }}
             >
               <img
-                src={src}
+                src={studioImage(src)}
                 alt="Studio craft"
+                width={400}
+                height={300}
+                loading="lazy"
+                decoding="async"
                 style={{
                   width: "100%",
                   height: "100%",
@@ -803,6 +780,11 @@ export default function Shop() {
               <SmartImage
                 src={selectedProduct.image}
                 alt={selectedProduct.name}
+                width={900}
+                height={1200}
+                srcSet={productSrcSet(selectedProduct.image)}
+                sizes="(max-width: 640px) 100vw, 640px"
+                decoding="async"
                 style={{ width: "100%", height: "100%", objectFit: "cover" }}
               />
             </div>
@@ -1019,7 +1001,14 @@ export default function Shop() {
                         title={`View ${product.name}`}
                         onClick={() => openProduct(product)}
                       >
-                        <SmartImage src={product.image} alt="" />
+                        <SmartImage
+                          src={product.image}
+                          alt=""
+                          width={240}
+                          height={320}
+                          loading="lazy"
+                          decoding="async"
+                        />
                         <span>{product.name}</span>
                       </button>
                     ))}

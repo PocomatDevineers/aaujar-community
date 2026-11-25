@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react"
 import { useNavigate } from "react-router"
+import aaujarLogo from "@/assets/aaujar-logo.png"
+import aaujarFooterLogo from "@/assets/aaujar-logo-small.jpg"
 import { subscribeEmail } from "@/shared/data/subscribers"
 import { useSiteData } from "@/shared/context/SiteDataContext"
 import FormStatusModal from "@/shared/components/FormStatusModal"
@@ -22,6 +24,8 @@ const LINKS = [
 
 export default function Footer() {
   const { settings: business } = useSiteData()
+  const footerLogo =
+    business.logo === aaujarLogo ? aaujarFooterLogo : business.logo
   const navigate = useNavigate()
   const [subscriberEmail, setSubscriberEmail] = useState("")
   const [honeypot, setHoneypot] = useState("")
@@ -138,6 +142,7 @@ export default function Footer() {
   const { busy, run } = useAsyncAction(subscribe)
   return (
     <footer
+      className="site-footer"
       style={{
         background: "var(--off-black)",
         padding: "80px clamp(20px,5vw,40px) 40px",
@@ -201,9 +206,11 @@ export default function Footer() {
               }}
             >
               <SmartImage
-                src={business.logo}
+                src={footerLogo}
                 alt={`${business.name} — Fashion Design Academy`}
-                style={{ height: "80px", width: "auto", display: "block" }}
+                width={192}
+                height={192}
+                style={{ height: "80px", width: "80px", display: "block" }}
               />
             </div>
             <p
@@ -219,7 +226,6 @@ export default function Footer() {
                 marginTop: 16,
                 lineHeight: 1.6,
                 maxWidth: 300,
-                opacity: 0.6,
               }}
             >
               A creative fashion design academy in Pokhara, Nepal — dedicated to
@@ -299,7 +305,6 @@ export default function Footer() {
                 style={{
                   color: "var(--muted-brown)",
                   fontSize: 14,
-                  opacity: 0.7,
                 }}
               >
                 {business.email}
@@ -308,7 +313,6 @@ export default function Footer() {
                 style={{
                   color: "var(--muted-brown)",
                   fontSize: 14,
-                  opacity: 0.7,
                 }}
               >
                 {business.location}
@@ -345,16 +349,10 @@ export default function Footer() {
             gap: 8,
           }}
         >
-          <p
-            className="section-label"
-            style={{ color: "var(--muted-brown)", opacity: 0.5 }}
-          >
+          <p className="section-label" style={{ color: "var(--muted-brown)" }}>
             © 2026 AAUJAR BY AJITA. ALL RIGHTS RESERVED.
           </p>
-          <p
-            className="section-label"
-            style={{ color: "var(--muted-brown)", opacity: 0.35 }}
-          >
+          <p className="section-label" style={{ color: "var(--muted-brown)" }}>
             POKHARA · NEPAL
           </p>
         </div>

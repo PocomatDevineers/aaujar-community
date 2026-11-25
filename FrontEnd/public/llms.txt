@@ -3,12 +3,12 @@
 AAUJAR BY AJITA is a premium fashion design academy in Pokhara, Nepal. We teach fashion design through hands-on courses in sketching, pattern making, garment construction, couture, textiles, styling and portfolio building, rooted in Nepali craft and contemporary design practice.
 
 Key pages:
-- https://aaujarbyajita.com.np/
-- https://aaujarbyajita.com.np/about
-- https://aaujarbyajita.com.np/courses
-- https://aaujarbyajita.com.np/student-work
-- https://aaujarbyajita.com.np/shop
-- https://aaujarbyajita.com.np/gallery
-- https://aaujarbyajita.com.np/journal
-- https://aaujarbyajita.com.np/contact
-- https://aaujarbyajita.com.np/admission
+- [Home](https://aaujarbyajita.com.np/)
+- [About Us](https://aaujarbyajita.com.np/about)
+- [Courses](https://aaujarbyajita.com.np/courses)
+- [Student Work](https://aaujarbyajita.com.np/student-work)
+- [Shop](https://aaujarbyajita.com.np/shop)
+- [Gallery](https://aaujarbyajita.com.np/gallery)
+- [Journal](https://aaujarbyajita.com.np/journal)
+- [Contact](https://aaujarbyajita.com.np/contact)
+- [Admission](https://aaujarbyajita.com.np/admission)

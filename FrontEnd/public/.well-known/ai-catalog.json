@@ -1,0 +1,26 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "AAUJAR BY AJITA",
+    "identifier": "did:web:aaujarbyajita.com.np",
+    "documentationUrl": "https://aaujarbyajita.com.np/llms.txt",
+    "logoUrl": "https://aaujarbyajita.com.np/favicon.png"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:aaujarbyajita.com.np:website:site-guide",
+      "displayName": "AAUJAR BY AJITA site guide",
+      "type": "text/markdown; profile=\"urn:air:agent-skills\"",
+      "url": "https://aaujarbyajita.com.np/llms.txt",
+      "description": "A Markdown guide to the AAUJAR BY AJITA fashion design academy website, its courses, student work, shop, gallery, journal and contact pages.",
+      "tags": ["fashion design", "Pokhara", "academy", "site guide"],
+      "capabilities": ["SiteGuide", "CourseInformation", "ShopInformation"],
+      "representativeQueries": [
+        "What fashion design courses does AAUJAR BY AJITA offer?",
+        "How can I contact the AAUJAR BY AJITA academy in Pokhara?",
+        "Where can I browse the AAUJAR BY AJITA shop?"
+      ],
+      "version": "1.0.0"
+    }
+  ]
+}

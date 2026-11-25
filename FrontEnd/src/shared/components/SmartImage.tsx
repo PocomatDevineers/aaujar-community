@@ -22,6 +22,7 @@ export default function SmartImage({
     <img
       {...props}
       src={currentSrc}
+      srcSet={currentSrc === fallback ? undefined : props.srcSet}
       onError={(event) => {
         if (currentSrc !== fallback) setCurrentSrc(fallback)
         props.onError?.(event)
