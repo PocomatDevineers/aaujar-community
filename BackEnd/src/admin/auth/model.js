@@ -12,6 +12,8 @@ const adminUserSchema = new mongoose.Schema({
   mustChangePassword: { type: Boolean, default: false },
   resetPasswordTokenHash: { type: String },
   resetPasswordExpiresAt: { type: Date },
+  refreshTokenHash: { type: String, select: false },
+  refreshTokenExpiresAt: { type: Date, select: false },
   legacyStaffId: { type: String },
 }, { timestamps: true });
 

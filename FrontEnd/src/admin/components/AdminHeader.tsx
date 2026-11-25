@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router"
 import { useAdmin } from "@/admin/context/AdminContext"
-import { clearToken } from "@/shared/utils/api"
+import { logoutSession } from "@/shared/utils/api"
 
 export default function AdminHeader() {
   const navigate = useNavigate()
@@ -178,8 +178,9 @@ export default function AdminHeader() {
           type="button"
           title="Log out of admin"
           onClick={() => {
-            clearToken()
-            navigate("/admin-login", { replace: true })
+            void logoutSession().finally(() => {
+              navigate("/admin-login", { replace: true })
+            })
           }}
         >
           LOG OUT

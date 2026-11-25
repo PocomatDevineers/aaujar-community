@@ -4,13 +4,86 @@ import jwt from "jsonwebtoken";
 import AdminUser from "./model.js";
 import { sendPasswordResetEmail } from "../../utils/email.js";
 
-const hashResetToken = token => crypto.createHash("sha256").update(token).digest("hex");
+const REFRESH_COOKIE_NAME = "aaujar_refresh_token";
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
-const tokenFor = user => jwt.sign(
-  { sub: user._id.toString(), email: user.email, role: user.role },
-  process.env.ACCESS_TOKEN_SECRET,
-  { expiresIn: process.env.ACCESS_TOKEN_EXPIRE || "7d" },
-);
+const hashToken = token =>
+  crypto.createHash("sha256").update(token).digest("hex");
+const hashResetToken = hashToken;
+
+const accessTokenFor = user =>
+  jwt.sign(
+    { sub: user._id.toString(), email: user.email, role: user.role },
+    process.env.ACCESS_TOKEN_SECRET,
+    { expiresIn: process.env.ACCESS_TOKEN_EXPIRE || "15m" },
+  );
+
+const refreshTokenFor = user =>
+  jwt.sign(
+    {
+      sub: user._id.toString(),
+      type: "refresh",
+      jti: crypto.randomUUID(),
+    },
+    process.env.REFRESH_TOKEN_SECRET,
+    { expiresIn: process.env.REFRESH_TOKEN_EXPIRE || "7d" },
+  );
+
+function refreshCookieOptions() {
+  const production =
+    process.env.NODE_ENV === "production" ||
+    /^https:\/\//.test(process.env.SITE_URL || "");
+  return {
+    httpOnly: true,
+    secure: production,
+    sameSite: production ? "none" : "lax",
+    path: "/api/auth",
+    maxAge: WEEK_MS,
+  };
+}
+
+function setRefreshCookie(res, token) {
+  res.cookie(REFRESH_COOKIE_NAME, token, refreshCookieOptions());
+}
+
+function clearRefreshCookie(res) {
+  res.clearCookie(REFRESH_COOKIE_NAME, refreshCookieOptions());
+}
+
+function readRefreshCookie(req) {
+  const raw = req.get("cookie") || "";
+  for (const part of raw.split(";")) {
+    const [name, ...value] = part.trim().split("=");
+    if (name === REFRESH_COOKIE_NAME) return decodeURIComponent(value.join("="));
+  }
+  return "";
+}
+
+function tokenExpiry(token) {
+  const payload = jwt.decode(token);
+  return payload?.exp
+    ? new Date(payload.exp * 1000)
+    : new Date(Date.now() + WEEK_MS);
+}
+
+async function issueSession(user, res) {
+  const accessToken = accessTokenFor(user);
+  const refreshToken = refreshTokenFor(user);
+
+  user.refreshTokenHash = hashToken(refreshToken);
+  user.refreshTokenExpiresAt = tokenExpiry(refreshToken);
+  await user.save();
+  setRefreshCookie(res, refreshToken);
+
+  return accessToken;
+}
+
+async function revokeSession(userId) {
+  await AdminUser.updateOne(
+    { _id: userId },
+    { $unset: { refreshTokenHash: "", refreshTokenExpiresAt: "" } },
+  );
+}
 
 const publicUser = user => ({
   id: user._id.toString(),
@@ -55,12 +128,66 @@ export async function login(req, res) {
   if (!user || user.status !== "Active" || !(await bcrypt.compare(String(password || ""), user.password))) {
     return res.status(401).json({ status: false, message: "Invalid email or password." });
   }
+
+  const token = await issueSession(user, res);
   res.json({
     status: true,
     message: "Logged in successfully.",
-    token: tokenFor(user),
+    token,
     user: publicUser(user),
   });
+}
+
+export async function refresh(req, res) {
+  const token = readRefreshCookie(req);
+  if (!token) {
+    return res.status(401).json({ status: false, message: "Session expired." });
+  }
+
+  try {
+    const payload = jwt.verify(token, process.env.REFRESH_TOKEN_SECRET);
+    if (payload.type !== "refresh") throw new Error("Invalid refresh token.");
+
+    const user = await AdminUser.findById(payload.sub).select(
+      "+refreshTokenHash +refreshTokenExpiresAt",
+    );
+    const expired =
+      !user?.refreshTokenExpiresAt || user.refreshTokenExpiresAt.getTime() <= Date.now();
+
+    if (
+      !user ||
+      user.status !== "Active" ||
+      !user.refreshTokenHash ||
+      user.refreshTokenHash !== hashToken(token) ||
+      expired
+    ) {
+      clearRefreshCookie(res);
+      return res.status(401).json({ status: false, message: "Session expired." });
+    }
+
+    const accessToken = await issueSession(user, res);
+    return res.json({
+      status: true,
+      token: accessToken,
+      user: publicUser(user),
+    });
+  } catch {
+    clearRefreshCookie(res);
+    return res.status(401).json({ status: false, message: "Session expired." });
+  }
+}
+
+export async function logout(req, res) {
+  const token = readRefreshCookie(req);
+  if (token) {
+    try {
+      const payload = jwt.verify(token, process.env.REFRESH_TOKEN_SECRET);
+      if (payload.type === "refresh") await revokeSession(payload.sub);
+    } catch {}
+  }
+
+  clearRefreshCookie(res);
+  res.json({ status: true, message: "Logged out." });
 }
 
 export async function me(req, res) {
@@ -68,7 +195,7 @@ export async function me(req, res) {
   if (!user || user.status !== "Active") {
     return res.status(401).json({ status: false, message: "Unauthorized." });
   }
-  res.json({ status: true, data: publicUser(user) });
+  return res.json({ status: true, data: publicUser(user) });
 }
 
 export async function changePassword(req, res) {
@@ -90,12 +217,11 @@ export async function changePassword(req, res) {
   user.password = await bcrypt.hash(String(newPassword), 10);
   user.mustChangePassword = false;
   await user.save();
+  await revokeSession(user._id);
+  clearRefreshCookie(res);
 
   res.json({ status: true, message: "Password updated." });
 }
-
-
-
 
 export async function forgotPassword(req, res) {
   const email = String(req.body?.email || "").trim().toLowerCase();
@@ -116,9 +242,6 @@ export async function forgotPassword(req, res) {
 
   res.json({ status: true, message: "If that email belongs to an active admin account, reset instructions have been sent." });
 }
-
-
-
 
 export async function resetPassword(req, res) {
   const { token, newPassword } = req.body;
@@ -145,6 +268,7 @@ export async function resetPassword(req, res) {
   user.resetPasswordExpiresAt = undefined;
   user.mustChangePassword = false;
   await user.save();
+  await revokeSession(user._id);
 
   res.json({ status: true, message: "Password reset. You can sign in now." });
 }
