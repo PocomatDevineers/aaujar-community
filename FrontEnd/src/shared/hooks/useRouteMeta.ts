@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useRef } from "react"
 import { useLocation } from "react-router"
 import { useSiteData } from "@/shared/context/SiteDataContext"
@@ -14,8 +15,10 @@ type RouteMeta = PageMeta & {
 }
 
 const SITE_NAME = "AAUJAR BY AJITA"
+
 const SITE_TITLE =
   "AAUJAR BY AJITA | Premium Fashion Design Academy in Pokhara, Nepal"
+
 const SITE_DESCRIPTION =
   "AAUJAR BY AJITA is a premium fashion design academy in Pokhara, Nepal, offering hands-on courses in design, pattern making, couture and portfolio building."
 
@@ -95,20 +98,27 @@ function decodeSlug(slug: string) {
   }
 }
 
-function resolveMeta(pathname: string, studentWorks: StudentWorkGroup[]): RouteMeta {
+function resolveMeta(
+  pathname: string,
+  studentWorks: StudentWorkGroup[],
+): RouteMeta {
   const path = normalizePath(pathname)
+  const segments = path.split("/").filter(Boolean)
 
-  if (path.startsWith("/admin")) {
+  // Admin routes
+  if (segments[0] === "admin") {
     return {
       ...(ADMIN_META[path] ?? ADMIN_META["/admin"]),
       robotsNoIndex: true,
     }
   }
 
-  const segments = path.split("/").filter(Boolean)
-
+  // Dynamic course pages
   if (segments[0] === "courses" && segments.length > 1) {
-    const course = COURSES.find((item) => item.slug === decodeSlug(segments[1]))
+    const course = COURSES.find(
+      (item) => item.slug === decodeSlug(segments[1]),
+    )
+
     return {
       ...(course
         ? {
@@ -120,10 +130,12 @@ function resolveMeta(pathname: string, studentWorks: StudentWorkGroup[]): RouteM
     }
   }
 
+  // Dynamic student work pages
   if (segments[0] === "student-work" && segments.length > 1) {
     const work = studentWorks.find(
       (item) => item.slug === decodeSlug(segments[1]),
     )
+
     return {
       ...(work
         ? {
@@ -137,10 +149,12 @@ function resolveMeta(pathname: string, studentWorks: StudentWorkGroup[]): RouteM
     }
   }
 
+  // Dynamic journal pages
   if (segments[0] === "journal" && segments.length > 1) {
     const article = ARTICLES.find(
       (item) => item.slug === decodeSlug(segments[1]),
     )
+
     return {
       ...(article
         ? {
@@ -152,53 +166,76 @@ function resolveMeta(pathname: string, studentWorks: StudentWorkGroup[]): RouteM
     }
   }
 
+  // Static pages and unknown routes
   return {
     ...(PUBLIC_META[path] ?? NOT_FOUND_META),
     robotsNoIndex: false,
   }
 }
 
-function setMeta(attribute: "name" | "property", key: string, content: string) {
+function setMeta(
+  attribute: "name" | "property",
+  key: string,
+  content: string,
+) {
   let element = document.head.querySelector<HTMLMetaElement>(
     `meta[${attribute}="${key}"]`,
   )
+
   if (!element) {
     element = document.createElement("meta")
     element.setAttribute(attribute, key)
     document.head.appendChild(element)
   }
+
   element.setAttribute("content", content)
 }
 
 function setCanonical(pathname: string) {
-  let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+  let link = document.head.querySelector<HTMLLinkElement>(
+    'link[rel="canonical"]',
+  )
+
   if (!link) {
     link = document.createElement("link")
     link.rel = "canonical"
     document.head.appendChild(link)
   }
-  link.href = new URL(normalizePath(pathname), __SITE_URL__).toString()
+
+  // Vite environment variable with browser-origin fallback
+  const siteUrl = import.meta.env.VITE_SITE_URL || window.location.origin
+
+  link.href = new URL(normalizePath(pathname), siteUrl).toString()
 }
 
 export function useRouteMeta() {
   const { pathname } = useLocation()
   const { studentWorks } = useSiteData()
+
   const meta = useMemo(
     () => resolveMeta(pathname, studentWorks),
     [pathname, studentWorks],
   )
+
   const initialRobots = useRef<Map<HTMLMetaElement, string> | null>(null)
 
   useEffect(() => {
+    // Basic SEO metadata
     document.title = meta.title
+
     setMeta("name", "description", meta.description)
     setMeta("property", "og:title", meta.title)
     setMeta("property", "og:description", meta.description)
+
     setCanonical(pathname)
 
+    // Capture original robots tags before modifying them
     const robotsMetas = Array.from(
-      document.head.querySelectorAll<HTMLMetaElement>('meta[name="robots"]'),
+      document.head.querySelectorAll<HTMLMetaElement>(
+        'meta[name="robots"]',
+      ),
     )
+
     if (initialRobots.current === null) {
       initialRobots.current = new Map(
         robotsMetas.map((element) => [
@@ -211,27 +248,35 @@ export function useRouteMeta() {
     const generatedRobots = document.head.querySelector<HTMLMetaElement>(
       'meta[name="robots"][data-route-meta="true"]',
     )
+
     const initialRobotsMeta = robotsMetas.find(
       (element) => element !== generatedRobots,
     )
 
+    // Admin routes: noindex, nofollow
     if (meta.robotsNoIndex) {
       if (initialRobotsMeta) {
         generatedRobots?.remove()
         initialRobotsMeta.setAttribute("content", "noindex, nofollow")
       } else {
         const target = generatedRobots ?? document.createElement("meta")
+
         if (!generatedRobots) {
           target.setAttribute("name", "robots")
           target.setAttribute("data-route-meta", "true")
           document.head.appendChild(target)
         }
+
         target.setAttribute("content", "noindex, nofollow")
       }
     } else {
+      // Restore original robots metadata on public routes
       generatedRobots?.remove()
+
       initialRobots.current.forEach((content, element) => {
-        if (element.isConnected) element.setAttribute("content", content)
+        if (element.isConnected) {
+          element.setAttribute("content", content)
+        }
       })
     }
   }, [meta, pathname])

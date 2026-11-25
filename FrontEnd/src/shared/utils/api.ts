@@ -1,5 +1,5 @@
 const configuredApiBase = import.meta.env.VITE_API_BASE?.trim()
-export const API_BASE = (configuredApiBase || "http://localhost:3001").replace(
+export const API_BASE = (configuredApiBase || "http://localhost:3000").replace(
   /\/+$/,
   "",
 )

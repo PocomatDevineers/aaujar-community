@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+logs/
+*.log
+.seed-credentials.txt
+.local-admin-credentials.txt

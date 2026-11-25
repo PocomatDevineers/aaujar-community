@@ -244,6 +244,9 @@ async function syncProducts(previous: Product[], next: Product[]) {
   return saved
 }
 
+
+
+
 export function storeProducts(products: Product[]) {
   const previous = getStoredProducts()
   return syncProducts(previous, products).then((synced) => {

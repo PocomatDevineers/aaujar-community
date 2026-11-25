@@ -94,6 +94,9 @@ export async function changePassword(req, res) {
   res.json({ status: true, message: "Password updated." });
 }
 
+
+
+
 export async function forgotPassword(req, res) {
   const email = String(req.body?.email || "").trim().toLowerCase();
   const user = email ? await AdminUser.findOne({ email, status: "Active" }) : null;
@@ -113,6 +116,9 @@ export async function forgotPassword(req, res) {
 
   res.json({ status: true, message: "If that email belongs to an active admin account, reset instructions have been sent." });
 }
+
+
+
 
 export async function resetPassword(req, res) {
   const { token, newPassword } = req.body;
