@@ -1,7 +1,5 @@
 import { apiDelete, apiPatch, apiPost } from "@/shared/utils/api"
 
-const STORAGE_KEY = "aaujar-admin-staff"
-
 export type StaffMember = {
   id: string
   name: string
@@ -14,24 +12,6 @@ export type StaffMember = {
 }
 
 export type StaffDraft = StaffMember & { password?: string }
-
-export function setCachedStaff(members: StaffMember[]) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(members))
-}
-
-export function getStaff(): StaffMember[] {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY)
-    if (!stored) return []
-    const parsed = JSON.parse(stored) as StaffMember[]
-    const invalid =
-      !Array.isArray(parsed) ||
-      parsed.some((member) => !member.id || member.id === "undefined")
-    return invalid ? [] : parsed
-  } catch {
-    return []
-  }
-}
 
 export function fromApiStaff(item: Record<string, unknown>): StaffMember {
   return {
@@ -64,26 +44,18 @@ export async function createStaffRecord(member: StaffMember, password?: string) 
     "/admin/staff",
     toApiStaff(member, password),
   )
-  const saved = fromApiStaff(response.data)
-  const next = [saved, ...getStaff().filter((item) => item.id !== saved.id)]
-  setCachedStaff(next)
-  return { member: saved, temporaryPassword: response.temporaryPassword || "" }
+  return {
+    member: fromApiStaff(response.data),
+    temporaryPassword: response.temporaryPassword || "",
+  }
 }
 
 export async function updateStaffRecord(member: StaffMember) {
   if (isApiId(member.id)) {
     await apiPatch(`/admin/staff/${member.id}`, toApiStaff(member))
   }
-  const next = getStaff().map((item) =>
-    item.id === member.id ? member : item,
-  )
-  setCachedStaff(next)
-  return next
 }
 
 export async function deleteStaffRecord(id: string) {
   if (isApiId(id)) await apiDelete(`/admin/staff/${id}`)
-  const next = getStaff().filter((item) => item.id !== id)
-  setCachedStaff(next)
-  return next
 }

@@ -16,6 +16,7 @@ import {
   clearSession,
   getSessionUser,
   hasSession,
+  SESSION_CHANGE_EVENT,
   setSessionUser,
   type AdminSessionUser,
   uploadImage,
@@ -32,8 +33,8 @@ import {
 } from "@/shared/data/galleryItems"
 import {
   deleteProductInquiry,
-  getProductInquiries,
   updateProductInquiryStatus,
+  type ProductInquiry,
 } from "@/shared/data/inquiries"
 import {
   storeStudentWorks,
@@ -42,7 +43,6 @@ import {
 import {
   createStaffRecord,
   deleteStaffRecord,
-  getStaff,
   updateStaffRecord,
   type StaffDraft,
   type StaffMember,
@@ -53,17 +53,16 @@ import {
 } from "@/shared/data/categories"
 import {
   deleteGeneralInquiry,
-  getGeneralInquiries,
   updateGeneralInquiryStatus,
   type GeneralInquiry,
 } from "@/shared/data/generalInquiries"
 import {
   deleteSubscriber,
-  getSubscribers,
   updateSubscriberStatus,
   type Subscriber,
 } from "@/shared/data/subscribers"
 import { useSiteData } from "@/shared/context/SiteDataContext"
+import { fetchAdminData } from "@/shared/utils/sync"
 
 const readFileAsDataUrl = (file: File) =>
   new Promise<string>((resolve, reject) => {
@@ -175,9 +174,9 @@ type AdminContextValue = {
   setLastNotificationCheck: Dispatch<SetStateAction<number>>
   adminTheme: "light" | "dark"
   setAdminTheme: Dispatch<SetStateAction<"light" | "dark">>
-  productInquiries: ReturnType<typeof getProductInquiries>
+  productInquiries: ProductInquiry[]
   setProductInquiries: Dispatch<
-    SetStateAction<ReturnType<typeof getProductInquiries>>
+    SetStateAction<ProductInquiry[]>
   >
   generalInquiries: GeneralInquiry[]
   setGeneralInquiries: Dispatch<SetStateAction<GeneralInquiry[]>>
@@ -263,11 +262,11 @@ type AdminContextValue = {
   galleryPages: number
   currentGalleryPage: number
   visibleAdminGallery: GalleryItem[]
-  filteredProductInquiries: ReturnType<typeof getProductInquiries>
+  filteredProductInquiries: ProductInquiry[]
   filteredGeneralInquiries: GeneralInquiry[]
   productInquiryPages: number
   currentProductInquiryPage: number
-  visibleProductInquiries: ReturnType<typeof getProductInquiries>
+  visibleProductInquiries: ProductInquiry[]
   generalInquiryPages: number
   currentGeneralInquiryPage: number
   visibleGeneralInquiries: GeneralInquiry[]
@@ -334,17 +333,11 @@ const AdminContext = createContext<AdminContextValue | null>(null)
 export function AdminProvider({ children }: { children: ReactNode }) {
   const [view, setView] = useState<AdminView>("overview")
   const [adminMenuOpen, setAdminMenuOpen] = useState(false)
-  const [productInquiries, setProductInquiries] = useState(() =>
-    getProductInquiries(),
-  )
-  const [generalInquiries, setGeneralInquiries] = useState<GeneralInquiry[]>(
-    () => getGeneralInquiries(),
-  )
+  const [productInquiries, setProductInquiries] = useState<ProductInquiry[]>([])
+  const [generalInquiries, setGeneralInquiries] = useState<GeneralInquiry[]>([])
   const [inquiryDetail, setInquiryDetail] = useState<InquiryDetail | null>(null)
-  const [staff, setStaff] = useState<StaffMember[]>(() => getStaff())
-  const [subscribers, setSubscribers] = useState<Subscriber[]>(() =>
-    getSubscribers(),
-  )
+  const [staff, setStaff] = useState<StaffMember[]>([])
+  const [subscribers, setSubscribers] = useState<Subscriber[]>([])
   const [staffDraft, setStaffDraft] = useState<StaffDraft | null>(null)
   const [productDraft, setProductDraft] = useState<ProductDraft | null>(null)
   const [galleryDraft, setGalleryDraft] = useState<GalleryDraft | null>(null)
@@ -354,29 +347,66 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [busyAction, setBusyAction] = useState<string | null>(null)
   const busyActionRef = useRef<string | null>(null)
   const [formErrors, setFormErrors] = useState<Record<string, string>>({})
-  const [currentUser, setCurrentUser] = useState<AdminSessionUser | null>(
-    () => getSessionUser(),
+  const [sessionActive, setSessionActive] = useState(hasSession)
+  const [currentUser, setCurrentUser] = useState<AdminSessionUser | null>(() =>
+    hasSession() ? getSessionUser() : null,
   )
   const isAdmin = currentUser?.role === "Admin"
 
   useEffect(() => {
-    if (!hasSession()) return
+    const syncSession = () => setSessionActive(hasSession())
+    window.addEventListener(SESSION_CHANGE_EVENT, syncSession)
+    window.addEventListener("storage", syncSession)
+    return () => {
+      window.removeEventListener(SESSION_CHANGE_EVENT, syncSession)
+      window.removeEventListener("storage", syncSession)
+    }
+  }, [])
+
+  useEffect(() => {
     let cancelled = false
+    setCurrentUser(sessionActive ? getSessionUser() : null)
+
+    if (!sessionActive) {
+      setStaff([])
+      setProductInquiries([])
+      setGeneralInquiries([])
+      setSubscribers([])
+      return
+    }
+
     apiGet<AdminSessionUser>("/api/auth/me")
-      .then((response) => {
+      .then(async (response) => {
         if (cancelled) return
         setCurrentUser(response.data)
         setSessionUser(response.data)
+        try {
+          const data = await fetchAdminData()
+          if (cancelled) return
+          setStaff(data.staff)
+          setProductInquiries(data.productInquiries)
+          setGeneralInquiries(data.generalInquiries)
+          setSubscribers(data.subscribers)
+        } catch {
+          if (cancelled) return
+          setAdminFeedback({
+            status: "error",
+            title: "Admin data could not be loaded.",
+            message:
+              "Staff, inquiry and subscriber data is unavailable. Please refresh and try again.",
+          })
+        }
       })
       .catch(() => {
         if (cancelled) return
         clearSession()
         setCurrentUser(null)
       })
+
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [sessionActive])
 
   const runAction = async (key: string, action: () => void | Promise<void>) => {
     if (busyActionRef.current) return
@@ -1328,24 +1358,27 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     if (!inquiryDetail) return
     return runAction("changeInquiryStatus", async () => {
       try {
-        if (inquiryDetail.source === "product") {
-          const next = await updateProductInquiryStatus(
-            inquiryDetail.id,
-            status,
+        const detail = inquiryDetail
+        if (detail.source === "product") {
+          await updateProductInquiryStatus(detail.id, status)
+          setProductInquiries((current) =>
+            current.map((inquiry) =>
+              inquiry.id === detail.id ? { ...inquiry, status } : inquiry,
+            ),
           )
-          setProductInquiries(next)
         } else {
-          const next = await updateGeneralInquiryStatus(
-            inquiryDetail.id,
-            status,
+          await updateGeneralInquiryStatus(detail.id, status)
+          setGeneralInquiries((current) =>
+            current.map((inquiry) =>
+              inquiry.id === detail.id ? { ...inquiry, status } : inquiry,
+            ),
           )
-          setGeneralInquiries(next)
         }
-        setInquiryDetail({ ...inquiryDetail, status })
+        setInquiryDetail({ ...detail, status })
         setAdminFeedback({
           status: "success",
           title: "Inquiry status updated.",
-          message: `${inquiryDetail.name}’s inquiry is now marked ${status}.`,
+          message: `${detail.name}’s inquiry is now marked ${status}.`,
         })
       } catch {
         setAdminFeedback({
@@ -1361,11 +1394,15 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     return runAction("deleteInquiry", async () => {
       try {
         if (detail.source === "product") {
-          const next = await deleteProductInquiry(detail.id)
-          setProductInquiries(next)
+          await deleteProductInquiry(detail.id)
+          setProductInquiries((current) =>
+            current.filter((inquiry) => inquiry.id !== detail.id),
+          )
         } else {
-          const next = await deleteGeneralInquiry(detail.id)
-          setGeneralInquiries(next)
+          await deleteGeneralInquiry(detail.id)
+          setGeneralInquiries((current) =>
+            current.filter((inquiry) => inquiry.id !== detail.id),
+          )
         }
         setInquiryDetail(null)
         setAdminFeedback({
@@ -1426,8 +1463,11 @@ export function AdminProvider({ children }: { children: ReactNode }) {
           })
           return
         }
-        const next = await updateStaffRecord(staffDraft)
-        setStaff(next)
+        await updateStaffRecord(staffDraft)
+        const { password: _password, ...updated } = staffDraft
+        setStaff((current) =>
+          current.map((member) => (member.id === updated.id ? updated : member)),
+        )
         setStaffDraft(null)
         setAdminFeedback({
           status: "success",
@@ -1450,8 +1490,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const deleteStaffMember = (id: string) => {
     return runAction("deleteStaffMember", async () => {
       try {
-        const next = await deleteStaffRecord(id)
-        setStaff(next)
+        await deleteStaffRecord(id)
+        setStaff((current) => current.filter((member) => member.id !== id))
         setAdminFeedback({
           status: "success",
           title: "Team account deleted.",
@@ -1476,8 +1516,12 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   ) => {
     return runAction("changeSubscriberStatus", async () => {
       try {
-        const next = await updateSubscriberStatus(subscriber.id, status)
-        setSubscribers(next)
+        await updateSubscriberStatus(subscriber.id, status)
+        setSubscribers((current) =>
+          current.map((item) =>
+            item.id === subscriber.id ? { ...item, status } : item,
+          ),
+        )
         setAdminFeedback({
           status: "success",
           title: "Subscriber status updated.",
@@ -1496,8 +1540,10 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const removeSubscriber = (subscriber: Subscriber) => {
     return runAction("removeSubscriber", async () => {
       try {
-        const next = await deleteSubscriber(subscriber.id)
-        setSubscribers(next)
+        await deleteSubscriber(subscriber.id)
+        setSubscribers((current) =>
+          current.filter((item) => item.id !== subscriber.id),
+        )
         setAdminFeedback({
           status: "success",
           title: "Subscriber deleted.",

@@ -16,6 +16,7 @@ export type ApiResponse<T = unknown> = {
 const SESSION_KEY = "aaujar-admin-auth"
 const USER_KEY = "aaujar-admin-user"
 const CSRF_COOKIE = "aaujar_csrf_token"
+export const SESSION_CHANGE_EVENT = "aaujar-session-change"
 
 export type AdminSessionUser = {
   id: string
@@ -42,8 +43,9 @@ export function hasSession() {
   return localStorage.getItem(SESSION_KEY) === "authenticated"
 }
 
-export function markSession() {
+export function markSession(notify = true) {
   localStorage.setItem(SESSION_KEY, "authenticated")
+  if (notify) window.dispatchEvent(new Event(SESSION_CHANGE_EVENT))
 }
 
 export function setSessionUser(user?: AdminSessionUser | null) {
@@ -63,6 +65,7 @@ export function getSessionUser(): AdminSessionUser | null {
 export function clearSession() {
   localStorage.removeItem(SESSION_KEY)
   setSessionUser(null)
+  window.dispatchEvent(new Event(SESSION_CHANGE_EVENT))
 }
 
 function handleUnauthorized(path: string, status: number) {
@@ -97,7 +100,7 @@ async function refreshSession(): Promise<boolean> {
         if (!response.ok) return false
         const payload = (await response.json()) as ApiResponse
         if (!payload.status) return false
-        markSession()
+        markSession(false)
         if (payload.user) setSessionUser(payload.user)
         return true
       })

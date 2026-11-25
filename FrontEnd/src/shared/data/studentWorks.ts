@@ -1,5 +1,6 @@
 import { PROJECTS } from "@/shared/data/data"
 import { apiDelete, apiPatch, apiPost } from "@/shared/utils/api"
+import { setCachedList } from "@/shared/utils/cacheLimit"
 import { DEMO_DATA_ENABLED } from "@/shared/utils/demoData"
 
 const STORAGE_KEY = "aaujar-student-work-groups"
@@ -21,7 +22,7 @@ export type StudentWorkGroup = {
 export const DEFAULT_STUDENT_WORKS: StudentWorkGroup[] = PROJECTS
 
 export function setCachedStudentWorks(groups: StudentWorkGroup[]) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(groups))
+  setCachedList(STORAGE_KEY, groups)
 }
 
 export function getStudentWorks(): StudentWorkGroup[] {

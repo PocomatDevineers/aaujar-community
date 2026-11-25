@@ -1,4 +1,4 @@
-import { apiGet, hasSession } from "@/shared/utils/api"
+import { apiGet } from "@/shared/utils/api"
 import { markCacheSaved } from "@/shared/utils/cacheStatus"
 import { fromApiProduct, setCachedProducts } from "@/shared/data/products"
 import {
@@ -13,23 +13,30 @@ import {
   fromApiBusinessSettings,
   setCachedBusinessSettings,
 } from "@/shared/data/businessSettings"
-import { fromApiStaff, setCachedStaff } from "@/shared/data/staff"
-import {
-  fromApiProductInquiry,
-  setCachedProductInquiries,
-} from "@/shared/data/inquiries"
-import {
-  fromApiGeneralInquiry,
-  setCachedGeneralInquiries,
-} from "@/shared/data/generalInquiries"
-import {
-  fromApiSubscriber,
-  setCachedSubscribers,
-} from "@/shared/data/subscribers"
+import { fromApiStaff } from "@/shared/data/staff"
+import { fromApiProductInquiry } from "@/shared/data/inquiries"
+import { fromApiGeneralInquiry } from "@/shared/data/generalInquiries"
+import { fromApiSubscriber } from "@/shared/data/subscribers"
 
 type ListResponse = { items: Record<string, unknown>[] }
 
+const LEGACY_ADMIN_CACHE_KEYS = [
+  "aaujar-admin-staff",
+  "aaujar-product-inquiries",
+  "aaujar-general-inquiries",
+  "aaujar-subscribers",
+]
+
+function clearLegacyAdminCache() {
+  for (const key of LEGACY_ADMIN_CACHE_KEYS) {
+    try {
+      localStorage.removeItem(key)
+    } catch {}
+  }
+}
+
 export async function syncFromApi(onResult?: (ok: boolean) => void) {
+  clearLegacyAdminCache()
   let synced = false
   try {
     const [products, gallery, works, settings] = await Promise.all([
@@ -52,30 +59,22 @@ export async function syncFromApi(onResult?: (ok: boolean) => void) {
     )
   }
 
-  if (!hasSession()) {
-    onResult?.(synced)
-    return
-  }
-
-  try {
-    const [staff, productInquiries, generalInquiries, subscribers] =
-      await Promise.all([
-        apiGet<Record<string, unknown>[]>("/admin/staff"),
-        apiGet<Record<string, unknown>[]>("/admin/product-inquiries"),
-        apiGet<Record<string, unknown>[]>("/admin/general-inquiries"),
-        apiGet<Record<string, unknown>[]>("/admin/subscribers"),
-      ])
-
-    setCachedStaff(staff.data.map(fromApiStaff))
-    setCachedProductInquiries(productInquiries.data.map(fromApiProductInquiry))
-    setCachedGeneralInquiries(generalInquiries.data.map(fromApiGeneralInquiry))
-    setCachedSubscribers(subscribers.data.map(fromApiSubscriber))
-  } catch (error) {
-    console.info(
-      "Using cached admin data:",
-      error instanceof Error ? error.message : error,
-    )
-  }
-
   onResult?.(synced)
+}
+
+export async function fetchAdminData() {
+  const [staff, productInquiries, generalInquiries, subscribers] =
+    await Promise.all([
+      apiGet<Record<string, unknown>[]>("/admin/staff"),
+      apiGet<Record<string, unknown>[]>("/admin/product-inquiries"),
+      apiGet<Record<string, unknown>[]>("/admin/general-inquiries"),
+      apiGet<Record<string, unknown>[]>("/admin/subscribers"),
+    ])
+
+  return {
+    staff: staff.data.map(fromApiStaff),
+    productInquiries: productInquiries.data.map(fromApiProductInquiry),
+    generalInquiries: generalInquiries.data.map(fromApiGeneralInquiry),
+    subscribers: subscribers.data.map(fromApiSubscriber),
+  }
 }

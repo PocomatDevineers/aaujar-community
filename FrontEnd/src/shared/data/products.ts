@@ -1,5 +1,6 @@
 import { I } from "@/shared/data/data"
 import { apiDelete, apiPatch, apiPost } from "@/shared/utils/api"
+import { setCachedList } from "@/shared/utils/cacheLimit"
 import { DEMO_DATA_ENABLED } from "@/shared/utils/demoData"
 
 const U = "https://images.unsplash.com/photo-"
@@ -153,7 +154,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
 ]
 
 export function setCachedProducts(products: Product[]) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(products))
+  setCachedList(STORAGE_KEY, products)
 }
 
 export function getStoredProducts(): Product[] {

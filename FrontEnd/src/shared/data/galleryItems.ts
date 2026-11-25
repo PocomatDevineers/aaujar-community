@@ -1,5 +1,6 @@
 import { I } from "@/shared/data/data"
 import { apiDelete, apiPatch, apiPost } from "@/shared/utils/api"
+import { setCachedList } from "@/shared/utils/cacheLimit"
 import { DEMO_DATA_ENABLED } from "@/shared/utils/demoData"
 
 const STORAGE_KEY = "aaujar-gallery-items"
@@ -199,7 +200,7 @@ export const DEFAULT_GALLERY_ITEMS: GalleryItem[] = [
 ]
 
 export function setCachedGalleryItems(items: GalleryItem[]) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
+  setCachedList(STORAGE_KEY, items)
 }
 
 export function getGalleryItems(): GalleryItem[] {
