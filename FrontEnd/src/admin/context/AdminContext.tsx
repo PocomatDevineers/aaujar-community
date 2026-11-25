@@ -13,8 +13,9 @@ import {
 import {
   apiGet,
   apiPatch,
+  clearSession,
   getSessionUser,
-  getToken,
+  hasSession,
   setSessionUser,
   type AdminSessionUser,
   uploadImage,
@@ -359,7 +360,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const isAdmin = currentUser?.role === "Admin"
 
   useEffect(() => {
-    if (!getToken()) return
+    if (!hasSession()) return
     let cancelled = false
     apiGet<AdminSessionUser>("/api/auth/me")
       .then((response) => {
@@ -367,7 +368,11 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         setCurrentUser(response.data)
         setSessionUser(response.data)
       })
-      .catch(() => {})
+      .catch(() => {
+        if (cancelled) return
+        clearSession()
+        setCurrentUser(null)
+      })
     return () => {
       cancelled = true
     }

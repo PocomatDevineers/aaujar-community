@@ -1,9 +1,11 @@
 import jwt from "jsonwebtoken";
 import AdminUser from "../admin/auth/model.js";
+import { ACCESS_COOKIE_NAME, readCookie } from "../utils/cookies.js";
 
 export async function protect(req, res, next) {
   const header = req.get("Authorization") || "";
-  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  const headerToken = header.startsWith("Bearer ") ? header.slice(7) : "";
+  const token = headerToken || readCookie(req, ACCESS_COOKIE_NAME);
   if (!token) return res.status(401).json({ status: false, message: "Unauthorized." });
 
   try {

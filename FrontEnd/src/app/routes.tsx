@@ -1,7 +1,7 @@
 import { lazy } from "react"
 import { createBrowserRouter, Navigate } from "react-router"
 import Root from "@/layouts/Root"
-import { getToken } from "@/shared/utils/api"
+import { hasSession } from "@/shared/utils/api"
 
 const Home = lazy(() => import("@/client/pages/Home"))
 const About = lazy(() => import("@/client/pages/About"))
@@ -25,7 +25,7 @@ const AdminResetPassword = lazy(
 )
 
 function ProtectedAdmin() {
-  return getToken() ? <Admin /> : <Navigate to="/admin-login" replace />
+  return hasSession() ? <Admin /> : <Navigate to="/admin-login" replace />
 }
 
 function NotFound() {

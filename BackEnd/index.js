@@ -7,6 +7,7 @@ import adminRoutes from "./src/admin/route.js";
 import digestRoutes from "./src/admin/digest/route.js";
 import { errorHandler } from "./src/middleware/errorHandler.js";
 import { protect } from "./src/middleware/auth.js";
+import { csrfProtection } from "./src/middleware/csrf.js";
 
 const app = express();
 
@@ -45,6 +46,7 @@ app.use(
     credentials: true,
   }),
 );
+app.use(csrfProtection(allowedOrigins, isFigmaOrigin));
 app.use(express.json());
 
 app.use("/api/digest", digestRoutes);

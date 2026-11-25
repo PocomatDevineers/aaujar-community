@@ -1,4 +1,4 @@
-import { apiGet, getToken } from "@/shared/utils/api"
+import { apiGet, hasSession } from "@/shared/utils/api"
 import { markCacheSaved } from "@/shared/utils/cacheStatus"
 import { fromApiProduct, setCachedProducts } from "@/shared/data/products"
 import {
@@ -52,7 +52,7 @@ export async function syncFromApi(onResult?: (ok: boolean) => void) {
     )
   }
 
-  if (!getToken()) {
+  if (!hasSession()) {
     onResult?.(synced)
     return
   }

@@ -3,9 +3,9 @@ import { Navigate, useNavigate } from "react-router"
 import aaujarLogo from "@/assets/aaujar-logo.png"
 import {
   apiPost,
-  getToken,
+  hasSession,
+  markSession,
   setSessionUser,
-  setToken,
 } from "@/shared/utils/api"
 
 export default function AdminLogin() {
@@ -16,7 +16,7 @@ export default function AdminLogin() {
   const [busy, setBusy] = useState(false)
   const navigate = useNavigate()
 
-  if (getToken()) {
+  if (hasSession()) {
     return <Navigate to="/admin" replace />
   }
 
@@ -29,9 +29,7 @@ export default function AdminLogin() {
         email: email.trim().toLowerCase(),
         password,
       })
-      if (!response.token)
-        throw new Error("The server did not return a session token.")
-      setToken(response.token)
+      markSession()
       setSessionUser(response.user ?? null)
       navigate("/admin", { replace: true })
     } catch {

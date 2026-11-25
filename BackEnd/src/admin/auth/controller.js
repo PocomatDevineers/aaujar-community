@@ -3,8 +3,14 @@ import crypto from "node:crypto";
 import jwt from "jsonwebtoken";
 import AdminUser from "./model.js";
 import { sendPasswordResetEmail } from "../../utils/email.js";
+import {
+  ACCESS_COOKIE_NAME,
+  CSRF_COOKIE_NAME,
+  REFRESH_COOKIE_NAME,
+  cookieOptions,
+  readCookie,
+} from "../../utils/cookies.js";
 
-const REFRESH_COOKIE_NAME = "aaujar_refresh_token";
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 const hashToken = token =>
@@ -29,36 +35,6 @@ const refreshTokenFor = user =>
     { expiresIn: process.env.REFRESH_TOKEN_EXPIRE || "7d" },
   );
 
-function refreshCookieOptions() {
-  const production =
-    process.env.NODE_ENV === "production" ||
-    /^https:\/\//.test(process.env.SITE_URL || "");
-  return {
-    httpOnly: true,
-    secure: production,
-    sameSite: production ? "none" : "lax",
-    path: "/api/auth",
-    maxAge: WEEK_MS,
-  };
-}
-
-function setRefreshCookie(res, token) {
-  res.cookie(REFRESH_COOKIE_NAME, token, refreshCookieOptions());
-}
-
-function clearRefreshCookie(res) {
-  res.clearCookie(REFRESH_COOKIE_NAME, refreshCookieOptions());
-}
-
-function readRefreshCookie(req) {
-  const raw = req.get("cookie") || "";
-  for (const part of raw.split(";")) {
-    const [name, ...value] = part.trim().split("=");
-    if (name === REFRESH_COOKIE_NAME) return decodeURIComponent(value.join("="));
-  }
-  return "";
-}
-
 function tokenExpiry(token) {
   const payload = jwt.decode(token);
   return payload?.exp
@@ -66,16 +42,40 @@ function tokenExpiry(token) {
     : new Date(Date.now() + WEEK_MS);
 }
 
+function setSessionCookies(res, accessToken, refreshToken, csrfToken) {
+  res.cookie(ACCESS_COOKIE_NAME, accessToken, {
+    ...cookieOptions("/"),
+    maxAge: Math.max(0, tokenExpiry(accessToken).getTime() - Date.now()),
+  });
+  res.cookie(REFRESH_COOKIE_NAME, refreshToken, {
+    ...cookieOptions("/api/auth"),
+    maxAge: WEEK_MS,
+  });
+  res.cookie(CSRF_COOKIE_NAME, csrfToken, {
+    ...cookieOptions("/", false),
+    maxAge: WEEK_MS,
+  });
+}
+
+function clearSessionCookies(res) {
+  res.clearCookie(ACCESS_COOKIE_NAME, cookieOptions("/"));
+  res.clearCookie(REFRESH_COOKIE_NAME, cookieOptions("/api/auth"));
+  res.clearCookie(CSRF_COOKIE_NAME, cookieOptions("/", false));
+}
+
+function readRefreshCookie(req) {
+  return readCookie(req, REFRESH_COOKIE_NAME);
+}
+
 async function issueSession(user, res) {
   const accessToken = accessTokenFor(user);
   const refreshToken = refreshTokenFor(user);
+  const csrfToken = crypto.randomBytes(32).toString("hex");
 
   user.refreshTokenHash = hashToken(refreshToken);
   user.refreshTokenExpiresAt = tokenExpiry(refreshToken);
   await user.save();
-  setRefreshCookie(res, refreshToken);
-
-  return accessToken;
+  setSessionCookies(res, accessToken, refreshToken, csrfToken);
 }
 
 async function revokeSession(userId) {
@@ -129,11 +129,10 @@ export async function login(req, res) {
     return res.status(401).json({ status: false, message: "Invalid email or password." });
   }
 
-  const token = await issueSession(user, res);
+  await issueSession(user, res);
   res.json({
     status: true,
     message: "Logged in successfully.",
-    token,
     user: publicUser(user),
   });
 }
@@ -161,18 +160,17 @@ export async function refresh(req, res) {
       user.refreshTokenHash !== hashToken(token) ||
       expired
     ) {
-      clearRefreshCookie(res);
+      clearSessionCookies(res);
       return res.status(401).json({ status: false, message: "Session expired." });
     }
 
-    const accessToken = await issueSession(user, res);
+    await issueSession(user, res);
     return res.json({
       status: true,
-      token: accessToken,
       user: publicUser(user),
     });
   } catch {
-    clearRefreshCookie(res);
+    clearSessionCookies(res);
     return res.status(401).json({ status: false, message: "Session expired." });
   }
 }
@@ -186,7 +184,7 @@ export async function logout(req, res) {
     } catch {}
   }
 
-  clearRefreshCookie(res);
+  clearSessionCookies(res);
   res.json({ status: true, message: "Logged out." });
 }
 
@@ -218,7 +216,7 @@ export async function changePassword(req, res) {
   user.mustChangePassword = false;
   await user.save();
   await revokeSession(user._id);
-  clearRefreshCookie(res);
+  clearSessionCookies(res);
 
   res.json({ status: true, message: "Password updated." });
 }
@@ -269,6 +267,7 @@ export async function resetPassword(req, res) {
   user.mustChangePassword = false;
   await user.save();
   await revokeSession(user._id);
+  clearSessionCookies(res);
 
   res.json({ status: true, message: "Password reset. You can sign in now." });
 }

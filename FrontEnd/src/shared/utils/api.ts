@@ -9,13 +9,13 @@ export type ApiResponse<T = unknown> = {
   data: T
   message?: string
   result?: string
-  token?: string
   temporaryPassword?: string
   user?: AdminSessionUser
 }
 
-const TOKEN_KEY = "aaujar-admin-token"
+const SESSION_KEY = "aaujar-admin-auth"
 const USER_KEY = "aaujar-admin-user"
+const CSRF_COOKIE = "aaujar_csrf_token"
 
 export type AdminSessionUser = {
   id: string
@@ -24,13 +24,26 @@ export type AdminSessionUser = {
   role: "Admin" | "Staff"
 }
 
-export function getToken() {
-  return sessionStorage.getItem(TOKEN_KEY) || ""
+function readCsrfToken() {
+  const prefix = `${CSRF_COOKIE}=`
+  const entry = document.cookie
+    .split(";")
+    .map(value => value.trim())
+    .find(value => value.startsWith(prefix))
+  return entry ? decodeURIComponent(entry.slice(prefix.length)) : ""
 }
 
-export function setToken(token: string) {
-  sessionStorage.setItem(TOKEN_KEY, token)
-  sessionStorage.setItem("aaujar-admin-auth", token ? "authenticated" : "")
+function addCsrfHeader(headers: Headers) {
+  const token = readCsrfToken()
+  if (token) headers.set("X-CSRF-Token", token)
+}
+
+export function hasSession() {
+  return localStorage.getItem(SESSION_KEY) === "authenticated"
+}
+
+export function markSession() {
+  localStorage.setItem(SESSION_KEY, "authenticated")
 }
 
 export function setSessionUser(user?: AdminSessionUser | null) {
@@ -47,15 +60,17 @@ export function getSessionUser(): AdminSessionUser | null {
   }
 }
 
-export function clearToken() {
-  sessionStorage.removeItem(TOKEN_KEY)
-  sessionStorage.removeItem("aaujar-admin-auth")
+export function clearSession() {
+  localStorage.removeItem(SESSION_KEY)
   setSessionUser(null)
 }
 
 function handleUnauthorized(path: string, status: number) {
-  if (status === 401 && path.startsWith("/admin/")) {
-    clearToken()
+  if (
+    status === 401 &&
+    (path.startsWith("/admin/") || path === "/api/auth/me")
+  ) {
+    clearSession()
     if (!window.location.pathname.startsWith("/admin-login")) {
       window.location.assign("/admin-login")
     }
@@ -70,15 +85,19 @@ function shouldRefresh(path: string) {
 
 async function refreshSession(): Promise<boolean> {
   if (!refreshPromise) {
+    const headers = new Headers()
+    addCsrfHeader(headers)
+
     refreshPromise = fetch(`${API_BASE}/api/auth/refresh`, {
       method: "POST",
+      headers,
       credentials: "include",
     })
       .then(async response => {
         if (!response.ok) return false
         const payload = (await response.json()) as ApiResponse
-        if (!payload.status || !payload.token) return false
-        setToken(payload.token)
+        if (!payload.status) return false
+        markSession()
         if (payload.user) setSessionUser(payload.user)
         return true
       })
@@ -96,11 +115,9 @@ export async function api<T = unknown>(
   init: RequestInit = {},
   retry = true,
 ): Promise<ApiResponse<T>> {
-  const token = getToken()
   const headers = new Headers(init.headers)
-
   headers.set("Content-Type", "application/json")
-  if (token) headers.set("Authorization", `Bearer ${token}`)
+  addCsrfHeader(headers)
 
   const response = await fetch(`${API_BASE}${path}`, {
     ...init,
@@ -133,9 +150,8 @@ export const apiDelete = <T = unknown>(path: string) =>
 
 export async function uploadImage(file: File, retry = true): Promise<string> {
   const path = "/admin/uploads/image"
-  const token = getToken()
   const headers = new Headers()
-  if (token) headers.set("Authorization", `Bearer ${token}`)
+  addCsrfHeader(headers)
 
   const body = new FormData()
   body.append("file", file)
@@ -163,11 +179,15 @@ export async function uploadImage(file: File, retry = true): Promise<string> {
 }
 
 export async function logoutSession() {
+  const headers = new Headers()
+  addCsrfHeader(headers)
+
   try {
     await fetch(`${API_BASE}/api/auth/logout`, {
       method: "POST",
+      headers,
       credentials: "include",
     })
   } catch {}
-  clearToken()
+  clearSession()
 }
