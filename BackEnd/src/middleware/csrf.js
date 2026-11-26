@@ -1,10 +1,12 @@
 import { CSRF_COOKIE_NAME, readCookie } from "../utils/cookies.js";
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+const LOGIN_PATH = "/api/auth/login";
 
 export function csrfProtection(allowedOrigins, isFigmaOrigin) {
   return (req, res, next) => {
     if (SAFE_METHODS.has(req.method)) return next();
+    if (req.path === LOGIN_PATH) return next();
 
     const origin = req.get("origin");
     if (!origin) return next();

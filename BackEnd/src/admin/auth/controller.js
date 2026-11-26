@@ -76,6 +76,7 @@ async function issueSession(user, res) {
   user.refreshTokenExpiresAt = tokenExpiry(refreshToken);
   await user.save();
   setSessionCookies(res, accessToken, refreshToken, csrfToken);
+  return csrfToken;
 }
 
 async function revokeSession(userId) {
@@ -129,11 +130,12 @@ export async function login(req, res) {
     return res.status(401).json({ status: false, message: "Invalid email or password." });
   }
 
-  await issueSession(user, res);
+  const csrfToken = await issueSession(user, res);
   res.json({
     status: true,
     message: "Logged in successfully.",
     user: publicUser(user),
+    csrfToken,
   });
 }
 
@@ -164,10 +166,11 @@ export async function refresh(req, res) {
       return res.status(401).json({ status: false, message: "Session expired." });
     }
 
-    await issueSession(user, res);
+    const csrfToken = await issueSession(user, res);
     return res.json({
       status: true,
       user: publicUser(user),
+      csrfToken,
     });
   } catch {
     clearSessionCookies(res);

@@ -11,11 +11,13 @@ export type ApiResponse<T = unknown> = {
   result?: string
   temporaryPassword?: string
   user?: AdminSessionUser
+  csrfToken?: string
 }
 
 const SESSION_KEY = "aaujar-admin-auth"
 const USER_KEY = "aaujar-admin-user"
 const CSRF_COOKIE = "aaujar_csrf_token"
+const CSRF_KEY = "aaujar-admin-csrf"
 export const SESSION_CHANGE_EVENT = "aaujar-session-change"
 
 export type AdminSessionUser = {
@@ -31,7 +33,13 @@ function readCsrfToken() {
     .split(";")
     .map(value => value.trim())
     .find(value => value.startsWith(prefix))
-  return entry ? decodeURIComponent(entry.slice(prefix.length)) : ""
+  const cookieToken = entry ? decodeURIComponent(entry.slice(prefix.length)) : ""
+  return cookieToken || sessionStorage.getItem(CSRF_KEY) || ""
+}
+
+function storeCsrfToken(token?: string | null) {
+  if (token) sessionStorage.setItem(CSRF_KEY, token)
+  else sessionStorage.removeItem(CSRF_KEY)
 }
 
 function addCsrfHeader(headers: Headers) {
@@ -65,6 +73,7 @@ export function getSessionUser(): AdminSessionUser | null {
 export function clearSession() {
   localStorage.removeItem(SESSION_KEY)
   setSessionUser(null)
+  storeCsrfToken(null)
   window.dispatchEvent(new Event(SESSION_CHANGE_EVENT))
 }
 
@@ -102,6 +111,7 @@ async function refreshSession(): Promise<boolean> {
         if (!payload.status) return false
         markSession(false)
         if (payload.user) setSessionUser(payload.user)
+        if (payload.csrfToken) storeCsrfToken(payload.csrfToken)
         return true
       })
       .catch(() => false)
@@ -134,6 +144,7 @@ export async function api<T = unknown>(
   }
 
   const payload = (await response.json()) as ApiResponse<T>
+  if (payload.csrfToken) storeCsrfToken(payload.csrfToken)
 
   if (!response.ok || !payload.status) {
     handleUnauthorized(path, response.status)

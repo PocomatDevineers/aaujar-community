@@ -18,11 +18,17 @@ const defaultOrigins = [
   "http://localhost:8444",
   "http://127.0.0.1:8443",
   "http://127.0.0.1:8444",
+  "https://aaujarbyajita.com.np",
+  "https://www.aaujarbyajita.com.np",
 ];
-const configuredOrigins = [process.env.CLIENT_URL, process.env.CORS_ORIGINS]
+const configuredOrigins = [
+  process.env.SITE_URL,
+  process.env.CLIENT_URL,
+  process.env.CORS_ORIGINS,
+]
   .filter(Boolean)
   .flatMap((value) => value.split(","))
-  .map((value) => value.trim())
+  .map((value) => value.trim().replace(/\/+$/, ""))
   .filter(Boolean);
 const allowedOrigins = new Set([...defaultOrigins, ...configuredOrigins]);
 
