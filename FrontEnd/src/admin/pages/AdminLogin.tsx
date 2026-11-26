@@ -28,7 +28,10 @@ export default function AdminLogin() {
       const response = await apiPost("/api/auth/login", {
         email: email.trim().toLowerCase(),
         password,
-      })
+      });
+
+      console.log(response.message)
+
       markSession()
       setSessionUser(response.user ?? null)
       navigate("/admin", { replace: true })

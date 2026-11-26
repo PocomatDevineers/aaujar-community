@@ -100,6 +100,7 @@ export async function register(req, res) {
   const errors = {};
   if (!req.body.name || !String(req.body.name).trim()) errors.name = "Name is required.";
   if (!req.body.email || !String(req.body.email).trim()) errors.email = "Email is required.";
+  if (!req.body.role || !String(req.body.role).trim()) errors.role = "role is required"
   if (!req.body.password || String(req.body.password).length < 8) {
     errors.password = "Password must be at least 8 characters.";
   }
@@ -109,7 +110,7 @@ export async function register(req, res) {
 
   try {
     const password = await bcrypt.hash(req.body.password, 10);
-    const user = await AdminUser.create({ name: req.body.name, email: req.body.email, password });
+    const user = await AdminUser.create({ name: req.body.name, email: req.body.email, password, role: req.body.role });
     return res.status(201).json({ status: true, data: publicUser(user) });
   } catch (error) {
     if (error?.code === 11000) {
@@ -124,19 +125,24 @@ export async function register(req, res) {
 }
 
 export async function login(req, res) {
-  const { email, password } = req.body;
-  const user = await AdminUser.findOne({ email: String(email || "").trim().toLowerCase() }).select("+password");
-  if (!user || user.status !== "Active" || !(await bcrypt.compare(String(password || ""), user.password))) {
-    return res.status(401).json({ status: false, message: "Invalid email or password." });
-  }
+  try {
+    const { email, password } = req.body;
+    const user = await AdminUser.findOne({ email: String(email || "").trim().toLowerCase() }).select("+password");
+    console.log(user);
+    if (!user || user.status !== "Active" || !(await bcrypt.compare(String(password || ""), user.password))) {
+      return res.status(401).json({ status: false, message: "Invalid email or password." });
+    }
 
-  const csrfToken = await issueSession(user, res);
-  res.json({
-    status: true,
-    message: "Logged in successfully.",
-    user: publicUser(user),
-    csrfToken,
-  });
+    const csrfToken = await issueSession(user, res);
+    res.json({
+      status: true,
+      message: "Logged in successfully.",
+      user: publicUser(user),
+      csrfToken,
+    });
+  } catch (error) {
+    console.log(error);
+  }
 }
 
 export async function refresh(req, res) {
@@ -184,7 +190,7 @@ export async function logout(req, res) {
     try {
       const payload = jwt.verify(token, process.env.REFRESH_TOKEN_SECRET);
       if (payload.type === "refresh") await revokeSession(payload.sub);
-    } catch {}
+    } catch { }
   }
 
   clearSessionCookies(res);

@@ -18,6 +18,7 @@ const defaultOrigins = [
   "http://localhost:8444",
   "http://127.0.0.1:8443",
   "http://127.0.0.1:8444",
+  "http://localhost:5173",
   "https://aaujarbyajita.com.np",
   "https://www.aaujarbyajita.com.np",
 ];
