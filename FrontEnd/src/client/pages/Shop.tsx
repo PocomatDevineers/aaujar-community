@@ -13,6 +13,16 @@ import { useAsyncAction } from "@/shared/hooks/useAsyncAction"
 import { useModalA11y } from "@/shared/hooks/useModalA11y"
 
 const U = "https://images.unsplash.com/photo-"
+const HERO_SRC_SET = [
+  [640, 360],
+  [1080, 608],
+  [1920, 1080],
+]
+  .map(
+    ([width, height]) =>
+      `${U}1573879500655-98f2012dd1db?w=${width}&h=${height}&fit=crop&auto=format&q=40 ${width}w`,
+  )
+  .join(", ")
 const WISHLIST_KEY = "aaujar-wishlist"
 const PRODUCTS_PER_PAGE = 8
 const EMPTY_INQUIRY = {
@@ -30,9 +40,12 @@ function priceValue(price: string) {
 
 function unsplashImage(src: string, width: number, height: number) {
   if (!src.startsWith("https://images.unsplash.com/")) return src
-  return src
+  const sized = src
     .replace(/([?&])w=\d+/, `$1w=${width}`)
     .replace(/([?&])h=\d+/, `$1h=${height}`)
+  return sized.includes("q=")
+    ? sized.replace(/([?&])q=\d+/, "$1q=60")
+    : sized.replace(/([?&])auto=format/, "$1auto=format&q=60")
 }
 
 function productSrcSet(src: string) {
@@ -40,6 +53,7 @@ function productSrcSet(src: string) {
   return [
     [360, 480],
     [480, 640],
+    [640, 853],
     [720, 960],
   ]
     .map(([width, height]) => `${unsplashImage(src, width, height)} ${width}w`)
@@ -49,8 +63,8 @@ function productSrcSet(src: string) {
 function studioImage(src: string) {
   const sized = unsplashImage(src, 400, 300)
   return sized.includes("q=")
-    ? sized.replace(/([?&])q=\d+/, "$1q=40")
-    : sized.replace(/([?&])auto=format/, "$1auto=format&q=40")
+    ? sized.replace(/([?&])q=\d+/, "$1q=20")
+    : sized.replace(/([?&])auto=format/, "$1auto=format&q=20")
 }
 
 export default function Shop() {
@@ -283,11 +297,13 @@ export default function Shop() {
           <img
             src={
               U +
-              "1573879500655-98f2012dd1db?w=1920&h=1080&fit=crop&auto=format"
+              "1573879500655-98f2012dd1db?w=1920&h=1080&fit=crop&auto=format&q=40"
             }
             alt="Aaujar Collection"
             width={1920}
             height={1080}
+            srcSet={HERO_SRC_SET}
+            sizes="100vw"
             fetchPriority="high"
             style={{
               width: "100%",
@@ -523,7 +539,7 @@ export default function Shop() {
                       width={900}
                       height={1200}
                       srcSet={productSrcSet(p.image)}
-                      sizes="(max-width: 480px) 100vw, (max-width: 900px) 50vw, 25vw"
+                      sizes="(max-width: 480px) 85vw, (max-width: 900px) 50vw, 25vw"
                       loading="lazy"
                       decoding="async"
                       style={{

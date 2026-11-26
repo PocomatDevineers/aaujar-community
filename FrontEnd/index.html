@@ -8,10 +8,44 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <link rel="preconnect" href="https://res.cloudinary.com" />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Dancing+Script:wght@400;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Dancing+Script:wght@400;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Dancing+Script:wght@400;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+      />
+    </noscript>
+    <script>
+      if (location.pathname.replace(/\/+$/, "") === "/shop") {
+        const hero = (width, height) =>
+          `https://images.unsplash.com/photo-1573879500655-98f2012dd1db?w=${width}&h=${height}&fit=crop&auto=format&q=40`
+        const link = document.createElement("link")
+        link.rel = "preload"
+        link.as = "image"
+        link.setAttribute("fetchpriority", "high")
+        link.setAttribute("imagesizes", "100vw")
+        link.setAttribute(
+          "imagesrcset",
+          [[640, 360], [1080, 608], [1920, 1080]]
+            .map(([width, height]) => `${hero(width, height)} ${width}w`)
+            .join(", "),
+        )
+        link.href = hero(1920, 1080)
+        document.head.appendChild(link)
+      }
+    </script>
     <title>AAUJAR BY AJITA | Fashion Design Academy, Pokhara</title>
   </head>
   <body>
