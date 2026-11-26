@@ -6,6 +6,7 @@ import path from "node:path"
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
-  build: { outDir: "dist", emptyOutDir: true, sourcemap: false },
+  build: { outDir: "../dist", emptyOutDir: true, sourcemap: false },
+  preview: { outDir: "../dist" },
   server: { host: true, port: 5173 },
 })
