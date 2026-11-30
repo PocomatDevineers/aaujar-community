@@ -11,6 +11,9 @@ export type BusinessSettings = {
   location: string
   instagram: string
   facebook: string
+  instagramUrl: string
+  facebookUrl: string
+  tiktokUrl: string
   currency: string
   logo: string
 }
@@ -23,6 +26,9 @@ export const DEFAULT_BUSINESS_SETTINGS: BusinessSettings = {
   location: "Pokhara, Nepal",
   instagram: "@aaujarbyajita",
   facebook: "Aaujar by Ajita",
+  instagramUrl: "",
+  facebookUrl: "",
+  tiktokUrl: "",
   currency: "NPR",
   logo: aaujarLogo,
 }
@@ -54,6 +60,9 @@ export function fromApiBusinessSettings(
     location: String(item.location ?? DEFAULT_BUSINESS_SETTINGS.location),
     instagram: String(item.instagram ?? DEFAULT_BUSINESS_SETTINGS.instagram),
     facebook: String(item.facebook ?? DEFAULT_BUSINESS_SETTINGS.facebook),
+    instagramUrl: String(item.instagramUrl ?? DEFAULT_BUSINESS_SETTINGS.instagramUrl),
+    facebookUrl: String(item.facebookUrl ?? DEFAULT_BUSINESS_SETTINGS.facebookUrl),
+    tiktokUrl: String(item.tiktokUrl ?? DEFAULT_BUSINESS_SETTINGS.tiktokUrl),
     currency: String(item.currency ?? DEFAULT_BUSINESS_SETTINGS.currency),
     logo: String(item.logo ?? DEFAULT_BUSINESS_SETTINGS.logo),
   }
@@ -68,6 +77,9 @@ export async function storeBusinessSettings(settings: BusinessSettings) {
     location: settings.location,
     instagram: settings.instagram,
     facebook: settings.facebook,
+    instagramUrl: settings.instagramUrl,
+    facebookUrl: settings.facebookUrl,
+    tiktokUrl: settings.tiktokUrl,
     currency: settings.currency,
     logo: settings.logo,
   })

@@ -156,7 +156,9 @@ export default function ProductsView() {
             <option value="name">Name</option>
             <option value="category">Category</option>
             <option value="price">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
             <option value="stock">Stock: low to high</option>
+            <option value="stock-desc">Stock: high to low</option>
           </select>
           <span>{filteredProducts.length} RESULTS</span>
         </div>

@@ -9,6 +9,9 @@ const settingSchema = new mongoose.Schema({
   location: { type: String, trim: true },
   instagram: { type: String, trim: true },
   facebook: { type: String, trim: true },
+  instagramUrl: { type: String, trim: true },
+  facebookUrl: { type: String, trim: true },
+  tiktokUrl: { type: String, trim: true },
   currency: { type: String, trim: true },
   logo: { type: String, trim: true },
 }, { timestamps: true });

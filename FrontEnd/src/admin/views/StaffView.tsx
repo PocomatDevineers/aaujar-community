@@ -5,12 +5,14 @@ import { useAdmin } from "@/admin/context/AdminContext"
 export default function StaffView() {
   const {
     staff,
+    currentUser,
     isAdmin,
     setStaffDraft,
     setPendingDeletion,
     deleteStaffMember,
     busyAction,
   } = useAdmin()
+  const adminCount = staff.filter((member) => member.role === "Admin").length
 
   return (
     <div className="admin-view">
@@ -64,66 +66,85 @@ export default function StaffView() {
           </div>
         </div>
         <div className="admin-staff-list">
-          {staff.map((member) => (
-            <article key={member.id}>
-              <div className="admin-staff-person">
-                {member.avatar ? (
-                  <SmartImage src={member.avatar} alt="" />
-                ) : (
-                  <span>{member.name.charAt(0) || "A"}</span>
-                )}
+          {staff.map((member) => {
+            const isSelf = member.id === currentUser?.id
+            const isLastAdmin = member.role === "Admin" && adminCount <= 1
+            const editDisabled = Boolean(busyAction) || isSelf
+            const editTitle = isSelf
+              ? "You cannot edit your own account."
+              : `Edit ${member.name}`
+            const deleteDisabled = Boolean(busyAction) || isSelf || isLastAdmin
+            const deleteTitle = isSelf
+              ? "You cannot delete your own account."
+              : isLastAdmin
+                ? "At least one admin account must remain."
+                : `Delete ${member.name}`
+            return (
+              <article key={member.id}>
+                <div className="admin-staff-person">
+                  {member.avatar ? (
+                    <SmartImage src={member.avatar} alt="" />
+                  ) : (
+                    <span>{member.name.charAt(0) || "A"}</span>
+                  )}
+                  <div>
+                    <h3>
+                      {member.name}
+                      {isSelf && <span className="admin-self-badge">YOU</span>}
+                    </h3>
+                    <p>{member.jobTitle}</p>
+                  </div>
+                </div>
                 <div>
-                  <h3>{member.name}</h3>
-                  <p>{member.jobTitle}</p>
+                  <span>ROLE</span>
+                  <strong>{member.role}</strong>
                 </div>
-              </div>
-              <div>
-                <span>ROLE</span>
-                <strong>{member.role}</strong>
-              </div>
-              <div>
-                <span>CONTACT</span>
-                <a href={`mailto:${member.email}`}>{member.email}</a>
-                <p>{member.phone}</p>
-              </div>
-              <span
-                className={
-                  member.status === "Active"
-                    ? "admin-badge active"
-                    : "admin-badge"
-                }
-              >
-                {member.status}
-              </span>
-              {isAdmin && (
-                <div className="admin-staff-actions">
-                  <button
-                    type="button"
-                    disabled={Boolean(busyAction)}
-                    title={`Edit ${member.name}`}
-                    onClick={() => setStaffDraft({ ...member })}
-                  >
-                    EDIT
-                  </button>
-                  <button
-                    type="button"
-                    disabled={Boolean(busyAction)}
-                    title={`Delete ${member.name}`}
-                    onClick={() =>
-                      setPendingDeletion({
-                        title: `Delete ${member.name}?`,
-                        message:
-                          "This team account will be permanently removed from the staff list.",
-                        onConfirm: () => deleteStaffMember(member.id),
-                      })
-                    }
-                  >
-                    DELETE
-                  </button>
+                <div>
+                  <span>CONTACT</span>
+                  <a href={`mailto:${member.email}`}>{member.email}</a>
+                  <p>{member.phone}</p>
                 </div>
-              )}
-            </article>
-          ))}
+                <span
+                  className={
+                    member.status === "Active"
+                      ? "admin-badge active"
+                      : "admin-badge"
+                  }
+                >
+                  {member.status}
+                </span>
+                {isAdmin && (
+                  <div className="admin-staff-actions">
+                    <button
+                      type="button"
+                      className={editDisabled ? "admin-action-disabled" : undefined}
+                      disabled={editDisabled}
+                      title={editTitle}
+                      onClick={() => setStaffDraft({ ...member })}
+                    >
+                      EDIT
+                    </button>
+                    <button
+                      type="button"
+                      className={deleteDisabled ? "admin-action-disabled" : undefined}
+                      disabled={deleteDisabled}
+                      title={deleteTitle}
+                      onClick={() =>
+                        setPendingDeletion({
+                          title: `Delete ${member.name}?`,
+                          message:
+                            "This team account will be permanently removed from the staff list.",
+                          onConfirm: () => deleteStaffMember(member.id),
+                        })
+                      }
+                    >
+                      DELETE
+                    </button>
+                  </div>
+                )}
+              </article>
+            )
+          })}
         </div>
         {staff.length === 0 && (
           <EmptyState

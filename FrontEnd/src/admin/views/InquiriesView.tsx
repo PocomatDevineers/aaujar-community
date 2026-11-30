@@ -59,7 +59,7 @@ export default function InquiriesView() {
               setProductInquiryPage(1)
               setGeneralInquiryPage(1)
             }}
-            placeholder="Search name, email, or subject..."
+            placeholder="Search name, email, subject, or type..."
             aria-label="Search inquiries"
           />
           {inquirySearch && (
@@ -211,38 +211,51 @@ export default function InquiriesView() {
           />
         ) : (
           <div className="admin-inquiry-list">
-            {visibleGeneralInquiries.map((inquiry) => (
-              <article key={inquiry.id}>
-                <span className="admin-avatar">
-                  {inquiry.name.charAt(0)}
-                </span>
-                <div>
-                  <h3>{inquiry.name}</h3>
-                  <p>{inquiry.subject}</p>
-                </div>
-                <time>{inquiry.date}</time>
-                <span
-                  className={
-                    inquiry.status === "New"
-                      ? "admin-badge new"
-                      : "admin-badge"
-                  }
-                >
-                  {inquiry.status}
-                </span>
-                <button
-                  type="button"
-                  disabled={Boolean(busyAction)}
-                  onClick={() =>
-                    setInquiryDetail({ ...inquiry, source: "general" })
-                  }
-                  title={`Open inquiry from ${inquiry.name}`}
-                  aria-label={`Open inquiry from ${inquiry.name}`}
-                >
-                  VIEW →
-                </button>
-              </article>
-            ))}
+            {visibleGeneralInquiries.map((inquiry) => {
+              const isAdmission = inquiry.source === "admission"
+              return (
+                <article key={inquiry.id}>
+                  <span className="admin-avatar">
+                    {inquiry.name.charAt(0)}
+                  </span>
+                  <div>
+                    <div className="admin-inquiry-title">
+                      <h3>{inquiry.name}</h3>
+                      <span
+                        className={`admin-inquiry-type ${isAdmission ? "admission" : "contact"}`}
+                        title={
+                          isAdmission
+                            ? "Admission application"
+                            : "Contact inquiry"
+                        }
+                      >
+                        {isAdmission ? "ADMISSION" : "CONTACT"}
+                      </span>
+                    </div>
+                    <p>{inquiry.subject}</p>
+                  </div>
+                  <time>{inquiry.date}</time>
+                  <span
+                    className={
+                      inquiry.status === "New"
+                        ? "admin-badge new"
+                        : "admin-badge"
+                    }
+                  >
+                    {inquiry.status}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={Boolean(busyAction)}
+                    onClick={() => setInquiryDetail({ ...inquiry })}
+                    title={`Open inquiry from ${inquiry.name}`}
+                    aria-label={`Open inquiry from ${inquiry.name}`}
+                  >
+                    VIEW →
+                  </button>
+                </article>
+              )
+            })}
           </div>
         )}
         <Pagination

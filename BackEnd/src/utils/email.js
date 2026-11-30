@@ -12,12 +12,8 @@ function smtpConfigured() {
   );
 }
 
-function resendConfigured() {
-  return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
-}
-
 export function emailConfigured() {
-  return resendConfigured() || smtpConfigured();
+  return smtpConfigured();
 }
 
 function siteUrl() {
@@ -41,41 +37,16 @@ function getTransporter() {
 }
 
 async function sendEmail({ to, subject, text, html }) {
-  if (resendConfigured()) {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: process.env.EMAIL_FROM,
-        to,
-        subject,
-        text,
-        html,
-      }),
-    });
+  if (!emailConfigured()) return null;
 
-    if (!response.ok) {
-      const detail = await response.text();
-      throw new Error(`Resend returned ${response.status}: ${detail}`);
-    }
-    return "Resend";
-  }
-
-  if (smtpConfigured()) {
-    await getTransporter().sendMail({
-      from: process.env.MAIL_FROM,
-      to,
-      subject,
-      text,
-      html,
-    });
-    return "SMTP";
-  }
-
-  return null;
+  await getTransporter().sendMail({
+    from: process.env.MAIL_FROM,
+    to,
+    subject,
+    text,
+    html,
+  });
+  return "SMTP";
 }
 
 export async function sendEmailQuietly(send) {
@@ -116,8 +87,7 @@ function inquiryLabel(inquiry) {
 }
 
 export async function sendOwnerInquiryEmail(inquiry, kind = "general") {
-  const to =
-    process.env.OWNER_EMAIL || process.env.EMAIL_FROM || process.env.MAIL_FROM;
+  const to = process.env.OWNER_EMAIL || process.env.MAIL_FROM;
   if (!to) return null;
 
   const title = inquiryLabel({ ...inquiry, source: inquiry.source || kind });

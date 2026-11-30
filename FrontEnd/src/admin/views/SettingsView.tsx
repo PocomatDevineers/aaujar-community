@@ -130,6 +130,48 @@ export default function SettingsView() {
               />
             </label>
             <label>
+              <span>INSTAGRAM PROFILE URL</span>
+              <input
+                type="url"
+                value={settings.instagramUrl}
+                placeholder="https://instagram.com/username"
+                onChange={(event) =>
+                  setSettings({
+                    ...settings,
+                    instagramUrl: event.target.value,
+                  })
+                }
+              />
+            </label>
+            <label>
+              <span>FACEBOOK PROFILE URL</span>
+              <input
+                type="url"
+                value={settings.facebookUrl}
+                placeholder="https://facebook.com/page"
+                onChange={(event) =>
+                  setSettings({
+                    ...settings,
+                    facebookUrl: event.target.value,
+                  })
+                }
+              />
+            </label>
+            <label>
+              <span>TIKTOK PROFILE URL</span>
+              <input
+                type="url"
+                value={settings.tiktokUrl}
+                placeholder="https://tiktok.com/@username"
+                onChange={(event) =>
+                  setSettings({
+                    ...settings,
+                    tiktokUrl: event.target.value,
+                  })
+                }
+              />
+            </label>
+            <label>
               <span>CURRENCY</span>
               <select
                 value={settings.currency}

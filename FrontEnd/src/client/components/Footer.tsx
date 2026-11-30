@@ -9,6 +9,7 @@ import HoneypotField from "@/shared/components/HoneypotField"
 import InlineStatus from "@/shared/components/InlineStatus"
 import SmartImage from "@/shared/components/SmartImage"
 import { useAsyncAction } from "@/shared/hooks/useAsyncAction"
+import { clearQueryParam, externalUrl } from "@/shared/utils/url"
 
 const LINKS = [
   { label: "Home", path: "/" },
@@ -26,6 +27,11 @@ export default function Footer() {
   const { settings: business } = useSiteData()
   const footerLogo =
     business.logo === aaujarLogo ? aaujarFooterLogo : business.logo
+  const socialLinks = [
+    { label: "INSTAGRAM", url: externalUrl(business.instagramUrl) },
+    { label: "FACEBOOK", url: externalUrl(business.facebookUrl) },
+    { label: "TIKTOK", url: externalUrl(business.tiktokUrl) },
+  ]
   const navigate = useNavigate()
   const [subscriberEmail, setSubscriberEmail] = useState("")
   const [honeypot, setHoneypot] = useState("")
@@ -76,8 +82,6 @@ export default function Footer() {
         message: "This link has expired or was already used.",
       })
     }
-
-    window.history.replaceState({}, "", window.location.pathname)
   }, [])
 
   const go = (p: string) => {
@@ -273,27 +277,37 @@ export default function Footer() {
             >
               FOLLOW
             </p>
-            {["INSTAGRAM", "FACEBOOK", "TIKTOK"].map((s) => (
-              <p
-                key={s}
-                className="section-label"
-                style={{
-                  color: "var(--muted-brown)",
-                  cursor: "pointer",
-                  transition: "color 0.2s",
-                }}
-                onMouseEnter={(e) =>
-                  ((e.currentTarget as HTMLElement).style.color =
-                    "var(--ivory)")
-                }
-                onMouseLeave={(e) =>
-                  ((e.currentTarget as HTMLElement).style.color =
-                    "var(--muted-brown)")
-                }
-              >
-                {s}
-              </p>
-            ))}
+            {socialLinks.map(({ label, url }) =>
+              url ? (
+                <a
+                  key={label}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="section-label"
+                  title={`Open ${label.toLowerCase()} profile`}
+                  style={{
+                    color: "var(--muted-brown)",
+                    textDecoration: "none",
+                    transition: "color 0.2s",
+                  }}
+                  onMouseEnter={(e) => (e.currentTarget.style.color = "var(--ivory)")}
+                  onMouseLeave={(e) =>
+                    (e.currentTarget.style.color = "var(--muted-brown)")
+                  }
+                >
+                  {label}
+                </a>
+              ) : (
+                <p
+                  key={label}
+                  className="section-label"
+                  style={{ color: "var(--muted-brown)" }}
+                >
+                  {label}
+                </p>
+              ),
+            )}
             <div style={{ marginTop: 16 }}>
               <p
                 className="section-label"
@@ -318,24 +332,6 @@ export default function Footer() {
                 {business.location}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => go("/admin-login")}
-              className="section-label"
-              title="Open admin preview"
-              style={{
-                color: "var(--champagne)",
-                background: "transparent",
-                border: "1px solid rgba(232,213,176,0.25)",
-                cursor: "pointer",
-                padding: "10px 14px",
-                marginTop: 14,
-                textAlign: "left",
-                width: "fit-content",
-              }}
-            >
-              ADMIN PREVIEW →
-            </button>
           </div>
         </div>
         <div
@@ -369,6 +365,7 @@ export default function Footer() {
           message={subscriptionResult.message}
           actionLabel="CLOSE"
           onClose={() => {
+            clearQueryParam("subscription")
             setSubscriptionResult(null)
             setInlineStatus(null)
           }}

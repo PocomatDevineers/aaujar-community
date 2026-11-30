@@ -86,6 +86,12 @@ export async function updateStaff(req, res) {
   if (!validId(req.params.id)) {
     return res.status(404).json({ status: false, message: "Staff member not found." });
   }
+  if (req.user?.id === req.params.id) {
+    return res.status(400).json({
+      status: false,
+      message: "You cannot edit your own account.",
+    });
+  }
   const errors = validate(req.body, true);
   if (Object.keys(errors).length) {
     return res.status(400).json({ status: false, message: "Please fix the highlighted fields.", errors });
@@ -98,6 +104,26 @@ export async function updateStaff(req, res) {
   if ("password" in req.body) {
     updates.password = await bcrypt.hash(String(req.body.password), 10);
     updates.mustChangePassword = false;
+  }
+
+  const current = await AdminUser.findById(req.params.id).lean();
+  if (!current) return res.status(404).json({ status: false, message: "Staff member not found." });
+
+  if (
+    current.role === "Admin" &&
+    (updates.role === "Staff" || updates.status === "Inactive")
+  ) {
+    const otherActiveAdmins = await AdminUser.countDocuments({
+      role: "Admin",
+      status: "Active",
+      _id: { $ne: current._id },
+    });
+    if (otherActiveAdmins < 1) {
+      return res.status(400).json({
+        status: false,
+        message: "At least one active admin must remain.",
+      });
+    }
   }
 
   try {
@@ -116,15 +142,25 @@ export async function deleteStaff(req, res) {
   if (!validId(req.params.id)) {
     return res.status(404).json({ status: false, message: "Staff member not found." });
   }
+  if (req.user?.id === req.params.id) {
+    return res.status(400).json({
+      status: false,
+      message: "You cannot delete your own account.",
+    });
+  }
+
   const user = await AdminUser.findById(req.params.id);
   if (!user) return res.status(404).json({ status: false, message: "Staff member not found." });
 
   if (user.role === "Admin") {
-    const admins = await AdminUser.countDocuments({ role: "Admin" });
-    if (admins <= 1) {
+    const otherAdmins = await AdminUser.countDocuments({
+      role: "Admin",
+      _id: { $ne: user._id },
+    });
+    if (otherAdmins < 1) {
       return res.status(400).json({
         status: false,
-        message: "The last admin account cannot be deleted.",
+        message: "At least one admin account must remain.",
       });
     }
   }

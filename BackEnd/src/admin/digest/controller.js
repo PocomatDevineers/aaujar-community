@@ -1,19 +1,11 @@
 import ContentEvent from "./model.js";
 import Subscriber from "../subscribers/model.js";
 import { createMailingUnsubscribeToken } from "../../utils/mailingToken.js";
+import { publicApiOrigin } from "../../utils/urls.js";
 import {
   emailConfigured,
   sendSubscriberDigestEmail,
 } from "../../utils/email.js";
-
-function apiUrl() {
-  const explicit = process.env.API_URL || process.env.API_BASE;
-  if (explicit) return explicit.replace(/\/$/, "");
-  const site = process.env.SITE_URL || "https://aaujarbyajita.com.np";
-  return site.includes("localhost")
-    ? "http://localhost:3001"
-    : "https://aaujar-api.onrender.com";
-}
 
 export async function sendContentDigest(req, res) {
   const secret = process.env.DIGEST_SECRET;
@@ -51,7 +43,7 @@ export async function sendContentDigest(req, res) {
     return res.json({ status: true, result: "no_subscribers", sent: 0 });
   }
 
-  const max = Number(process.env.MAX_DIGEST_RECIPIENTS || 80);
+  const max = Number(process.env.MAX_DIGEST_RECIPIENTS || 150);
   const recipients = subscribers.slice(0, Math.max(0, max));
   const items = events.map(event => ({
     type: event.type,
@@ -64,7 +56,7 @@ export async function sendContentDigest(req, res) {
 
   for (const subscriber of recipients) {
     const token = createMailingUnsubscribeToken(subscriber._id);
-    const unsubscribeUrl = `${apiUrl()}/api/subscribers/unsubscribe?token=${encodeURIComponent(token)}`;
+    const unsubscribeUrl = `${publicApiOrigin()}/api/subscribers/unsubscribe?token=${encodeURIComponent(token)}`;
     try {
       await sendSubscriberDigestEmail(subscriber.email, items, unsubscribeUrl);
       sent += 1;

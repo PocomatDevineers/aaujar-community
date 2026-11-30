@@ -20,6 +20,7 @@ export default function InquiryModal() {
   const busy = changingStatus || deleting
 
   if (!inquiryDetail) return null
+  const isProduct = inquiryDetail.source === "product"
 
   return (
     <div className="admin-modal-backdrop" onMouseDown={close}>
@@ -34,7 +35,13 @@ export default function InquiryModal() {
       >
         <div className="admin-modal-header">
           <div>
-            <p className="section-label">INQUIRY DETAILS</p>
+            <p className="section-label">
+              {isProduct
+                ? "PRODUCT QUOTE"
+                : inquiryDetail.source === "admission"
+                  ? "ADMISSION APPLICATION"
+                  : "CONTACT INQUIRY"}
+            </p>
             <h2 id="admin-inquiry-modal-title">{inquiryDetail.name}</h2>
           </div>
           <button
@@ -97,19 +104,19 @@ export default function InquiryModal() {
             <span>SUBJECT</span>
             <p>{inquiryDetail.subject}</p>
           </div>
-          {inquiryDetail.source === "general" && (
+          {!isProduct && (
             <div className="full">
               <span>COURSE OF INTEREST</span>
               <p>{inquiryDetail.course || "Not provided"}</p>
             </div>
           )}
-          {inquiryDetail.source === "general" && (
+          {!isProduct && (
             <div className="full">
               <span>EDUCATIONAL BACKGROUND</span>
               <p>{inquiryDetail.educationalBackground || "Not provided"}</p>
             </div>
           )}
-          {inquiryDetail.source === "general" && (
+          {!isProduct && (
             <div className="full">
               <span>PORTFOLIO LINK (OPTIONAL)</span>
               {inquiryDetail.portfolio ? (

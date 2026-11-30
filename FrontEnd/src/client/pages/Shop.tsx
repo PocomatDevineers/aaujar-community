@@ -11,6 +11,7 @@ import Pagination from "@/shared/components/Pagination"
 import SmartImage from "@/shared/components/SmartImage"
 import { useAsyncAction } from "@/shared/hooks/useAsyncAction"
 import { useModalA11y } from "@/shared/hooks/useModalA11y"
+import { clearQueryParam } from "@/shared/utils/url"
 
 const U = "https://images.unsplash.com/photo-"
 const HERO_SRC_SET = [
@@ -92,7 +93,6 @@ export default function Shop() {
   const [inquirySent, setInquirySent] = useState(false)
   const [inquiryConfirmed, setInquiryConfirmed] = useState(false)
   const [inquiryError, setInquiryError] = useState("")
-  const [sizeGuideOpen, setSizeGuideOpen] = useState(false)
   const [shareMessage, setShareMessage] = useState("")
   const [wishlist, setWishlist] = useState<string[]>(() => {
     try {
@@ -125,7 +125,9 @@ export default function Shop() {
           a.category.localeCompare(b.category) || a.name.localeCompare(b.name)
         )
       if (sort === "price") return priceValue(a.price) - priceValue(b.price)
+      if (sort === "price-desc") return priceValue(b.price) - priceValue(a.price)
       if (sort === "stock") return a.stock - b.stock
+      if (sort === "stock-desc") return b.stock - a.stock
       return b.id.localeCompare(a.id)
     })
   const totalPages = Math.max(1, Math.ceil(filtered.length / PRODUCTS_PER_PAGE))
@@ -204,8 +206,6 @@ export default function Shop() {
     const url = new URL(window.location.href)
     const inquiryStatus = url.searchParams.get("inquiry")
     if (!inquiryStatus) return
-    url.searchParams.delete("inquiry")
-    window.history.replaceState({}, "", url)
     setInquiryConfirmed(inquiryStatus === "confirmed")
     setInquirySent(true)
     setInquiryOpen(true)
@@ -254,30 +254,27 @@ export default function Shop() {
     if (!sendingInquiry && !sharing) setSelectedProduct(null)
   }
   const closeInquiry = () => {
-    if (!sendingInquiry) setInquiryOpen(false)
+    if (sendingInquiry) return
+    clearQueryParam("inquiry")
+    setInquiryOpen(false)
   }
-  const closeSizeGuide = () => setSizeGuideOpen(false)
   const productDialogRef = useModalA11y<HTMLDivElement>(
     closeProduct,
-    Boolean(selectedProduct && !inquiryOpen && !sizeGuideOpen),
+    Boolean(selectedProduct && !inquiryOpen),
   )
   const inquiryDialogRef = useModalA11y<HTMLDivElement>(
     closeInquiry,
     inquiryOpen,
   )
-  const sizeGuideDialogRef = useModalA11y<HTMLDivElement>(
-    closeSizeGuide,
-    sizeGuideOpen,
-  )
 
   useEffect(() => {
-    if (!selectedProduct && !inquiryOpen && !sizeGuideOpen) return
+    if (!selectedProduct && !inquiryOpen) return
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = "hidden"
     return () => {
       document.body.style.overflow = previousOverflow
     }
-  }, [selectedProduct, inquiryOpen, sizeGuideOpen])
+  }, [selectedProduct, inquiryOpen])
 
   return (
     <div>
@@ -440,7 +437,9 @@ export default function Shop() {
                 <option value="name">Name</option>
                 <option value="category">Category</option>
                 <option value="price">Price: low to high</option>
+                <option value="price-desc">Price: high to low</option>
                 <option value="stock">Stock: low to high</option>
+                <option value="stock-desc">Stock: high to low</option>
               </select>
             </label>
             <button
@@ -899,13 +898,6 @@ export default function Shop() {
               <div className="shop-product-tools">
                 <button
                   type="button"
-                  onClick={() => setSizeGuideOpen(true)}
-                  title="Open size guide"
-                >
-                  SIZE GUIDE
-                </button>
-                <button
-                  type="button"
                   onClick={() => toggleWishlist(selectedProduct.id)}
                   title={
                     wishlist.includes(selectedProduct.id)
@@ -1074,6 +1066,7 @@ export default function Shop() {
                   type="button"
                   title="Continue shopping"
                   onClick={() => {
+                    clearQueryParam("inquiry")
                     setInquiryOpen(false)
                     setSelectedProduct(null)
                     setInquiry(EMPTY_INQUIRY)
@@ -1219,63 +1212,6 @@ export default function Shop() {
                 </form>
               </>
             ) : null}
-          </div>
-        </div>
-      )}
-      {sizeGuideOpen && (
-        <div className="shop-size-backdrop" onMouseDown={closeSizeGuide}>
-          <div
-            ref={sizeGuideDialogRef}
-            tabIndex={-1}
-            className="shop-size-guide"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="shop-size-title"
-            onMouseDown={(event) => event.stopPropagation()}
-          >
-            <button
-              type="button"
-              className="shop-size-close"
-              onClick={closeSizeGuide}
-              title="Close size guide"
-              aria-label="Close size guide"
-            >
-              ×
-            </button>
-            <p className="section-label">AAUJAR FIT GUIDE</p>
-            <h2 id="shop-size-title">Find your size.</h2>
-            <p>
-              Measurements are body measurements in inches. For made-to-order
-              pieces, our team will confirm your exact fit.
-            </p>
-            <div className="shop-size-table">
-              <div>
-                <strong>SIZE</strong>
-                <strong>BUST</strong>
-                <strong>WAIST</strong>
-                <strong>HIP</strong>
-              </div>
-              {[
-                ["XS", "32", "25", "35"],
-                ["S", "34", "27", "37"],
-                ["M", "36", "29", "39"],
-                ["L", "38", "31", "41"],
-                ["XL", "40", "33", "43"],
-              ].map((row) => (
-                <div key={row[0]}>
-                  {row.map((value) => (
-                    <span key={value}>{value}</span>
-                  ))}
-                </div>
-              ))}
-            </div>
-            <button
-              type="button"
-              className="shop-size-action"
-              onClick={closeSizeGuide}
-            >
-              GOT IT
-            </button>
           </div>
         </div>
       )}

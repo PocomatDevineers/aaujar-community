@@ -67,15 +67,15 @@ const ADMIN_META: Record<string, PageMeta> = {
     description: `Private administration area for ${SITE_NAME}.`,
   },
   "/admin-login": {
-    title: `Admin Login | ${SITE_NAME}`,
+    title: `Login | ${SITE_NAME}`,
     description: `Staff sign-in for the ${SITE_NAME} administration area.`,
   },
   "/admin-forgot-password": {
-    title: `Admin Password Reset | ${SITE_NAME}`,
+    title: `Forgot Password | ${SITE_NAME}`,
     description: `Request a password reset link for the ${SITE_NAME} administration area.`,
   },
   "/admin-reset-password": {
-    title: `Admin Set Password | ${SITE_NAME}`,
+    title: `Reset Password | ${SITE_NAME}`,
     description: `Set a new password for the ${SITE_NAME} administration area.`,
   },
 }
@@ -104,9 +104,10 @@ function resolveMeta(
 ): RouteMeta {
   const path = normalizePath(pathname)
   const segments = path.split("/").filter(Boolean)
+  const firstSegment = segments[0] ?? ""
 
   // Admin routes
-  if (segments[0] === "admin") {
+  if (firstSegment === "admin" || firstSegment.startsWith("admin-")) {
     return {
       ...(ADMIN_META[path] ?? ADMIN_META["/admin"]),
       robotsNoIndex: true,

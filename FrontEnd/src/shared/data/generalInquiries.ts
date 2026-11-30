@@ -2,6 +2,7 @@ import { apiDelete, apiPatch, apiPost } from "@/shared/utils/api"
 
 export type GeneralInquiry = {
   id: string
+  source: "contact" | "admission"
   name: string
   email: string
   phone: string
@@ -15,11 +16,19 @@ export type GeneralInquiry = {
   message: string
 }
 
+function sourceFromApi(item: Record<string, unknown>): GeneralInquiry["source"] {
+  if (item.source === "admission" || item.source === "contact") return item.source
+  const hasCourseDetails =
+    String(item.course ?? "").trim() || String(item.educationalBackground ?? "").trim()
+  return hasCourseDetails ? "admission" : "contact"
+}
+
 export function fromApiGeneralInquiry(
   item: Record<string, unknown>,
 ): GeneralInquiry {
   return {
     id: String(item._id),
+    source: sourceFromApi(item),
     name: String(item.name ?? ""),
     email: String(item.email ?? ""),
     phone: String(item.phone ?? ""),
@@ -38,10 +47,7 @@ export function fromApiGeneralInquiry(
   }
 }
 
-export async function storeGeneralInquiry(
-  inquiry: GeneralInquiry,
-  source: "contact" | "admission" = "contact",
-) {
+export async function storeGeneralInquiry(inquiry: GeneralInquiry) {
   await apiPost<Record<string, unknown>>("/api/inquiries/general", {
     name: inquiry.name,
     email: inquiry.email,
@@ -52,7 +58,7 @@ export async function storeGeneralInquiry(
     portfolio: inquiry.portfolio,
     motivation: inquiry.motivation,
     message: inquiry.message,
-    source,
+    source: inquiry.source,
   })
   return { result: "confirmation_sent" }
 }

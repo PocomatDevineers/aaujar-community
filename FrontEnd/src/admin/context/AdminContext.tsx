@@ -113,7 +113,7 @@ export type PendingDeletion = {
 }
 export type InquiryDetail = {
   id: string
-  source: "product" | "general"
+  source: "product" | "contact" | "admission"
   name: string
   email: string
   phone: string
@@ -504,7 +504,10 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         )
       if (productSort === "price")
         return productPriceValue(a.price) - productPriceValue(b.price)
+      if (productSort === "price-desc")
+        return productPriceValue(b.price) - productPriceValue(a.price)
       if (productSort === "stock") return a.stock - b.stock
+      if (productSort === "stock-desc") return b.stock - a.stock
       return String(b.id).localeCompare(String(a.id))
     })
   const productPages = Math.max(
@@ -567,7 +570,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         (inquiryStatusFilter === "ALL" ||
           inquiry.status === inquiryStatusFilter) &&
         (!term ||
-          `${inquiry.name} ${inquiry.email} ${inquiry.subject}`
+          `${inquiry.name} ${inquiry.email} ${inquiry.subject} ${inquiry.source} ${inquiry.course}`
             .toLowerCase()
             .includes(term))
       )
@@ -634,12 +637,12 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     currentSubscriberPage * ADMIN_PAGE_SIZE,
   )
   const newApplications = generalInquiries.filter(
-    (inquiry) => inquiry.status === "New" && Boolean(inquiry.course),
+    (inquiry) => inquiry.status === "New" && inquiry.source === "admission",
   ).length
   const newInquiries =
     productInquiries.filter((inquiry) => inquiry.status === "New").length +
     generalInquiries.filter(
-      (inquiry) => inquiry.status === "New" && !inquiry.course,
+      (inquiry) => inquiry.status === "New" && inquiry.source !== "admission",
     ).length
   const newSubscribers = subscribers.filter(
     (subscriber) =>
@@ -1423,6 +1426,14 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const saveStaffMember = (event: FormEvent) => {
     event.preventDefault()
     if (!staffDraft) return
+    if (staffDraft.id === currentUser?.id) {
+      setAdminFeedback({
+        status: "error",
+        title: "You cannot edit your own account.",
+        message: "Ask another administrator if this account needs to be changed.",
+      })
+      return
+    }
     const errors: Record<string, string> = {}
     if (!staffDraft.name.trim()) errors.name = "Full name is required."
     if (!staffDraft.email.trim()) errors.email = "Email address is required."
@@ -1488,6 +1499,14 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   }
 
   const deleteStaffMember = (id: string) => {
+    if (id === currentUser?.id) {
+      setAdminFeedback({
+        status: "error",
+        title: "You cannot delete your own account.",
+        message: "Ask another administrator if this account needs to be removed.",
+      })
+      return
+    }
     return runAction("deleteStaffMember", async () => {
       try {
         await deleteStaffRecord(id)
@@ -1643,7 +1662,9 @@ export function AdminProvider({ children }: { children: ReactNode }) {
           inquiry.message,
         ])
         const generalRows = generalInquiries.map((inquiry) => [
-          "General / Admission",
+          inquiry.source === "admission"
+            ? "Admission Application"
+            : "Contact Inquiry",
           inquiry.status,
           inquiry.date,
           inquiry.name,

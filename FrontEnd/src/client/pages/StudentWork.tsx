@@ -1,7 +1,13 @@
+import { useState } from "react"
 import { useNavigate } from "react-router"
 import { I } from "@/shared/data/data"
 import { useSiteData } from "@/shared/context/SiteDataContext"
+import { DEFAULT_STUDENT_WORKS } from "@/shared/data/studentWorks"
+import { DEMO_DATA_ENABLED } from "@/shared/utils/demoData"
+import Pagination from "@/shared/components/Pagination"
 import SmartImage from "@/shared/components/SmartImage"
+
+const WORKS_PER_PAGE = 12
 
 export default function StudentWork() {
   const nav = useNavigate()
@@ -9,7 +15,20 @@ export default function StudentWork() {
     nav(p)
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior })
   }
-  const { studentWorks: projects } = useSiteData()
+  const { studentWorks } = useSiteData()
+  const projects =
+    DEMO_DATA_ENABLED && studentWorks.length < 7
+      ? [
+          ...studentWorks,
+          ...DEFAULT_STUDENT_WORKS.filter(
+            (demo) => !studentWorks.some((work) => work.slug === demo.slug),
+          ).map((demo, index) => ({
+            ...demo,
+            num: String(studentWorks.length + index + 1).padStart(2, "0"),
+          })),
+        ]
+      : studentWorks
+  const [page, setPage] = useState(1)
 
   const allImages = projects.flatMap((project, projectIndex) =>
     project.images.slice(0, 2).map((src, imageIndex) => ({
@@ -20,6 +39,12 @@ export default function StudentWork() {
       slug: project.slug,
       size: ["tall", "wide", "small"][(projectIndex + imageIndex) % 3],
     })),
+  )
+  const totalPages = Math.max(1, Math.ceil(allImages.length / WORKS_PER_PAGE))
+  const currentPage = Math.min(page, totalPages)
+  const visibleImages = allImages.slice(
+    (currentPage - 1) * WORKS_PER_PAGE,
+    currentPage * WORKS_PER_PAGE,
   )
 
   return (
@@ -145,7 +170,7 @@ export default function StudentWork() {
             style={{ columns: "4", columnGap: "6px" }}
             className="student-masonry"
           >
-            {allImages.map((item, i) => (
+            {visibleImages.map((item, i) => (
               <div
                 key={i}
                 className="group"
@@ -162,6 +187,7 @@ export default function StudentWork() {
                 <SmartImage
                   src={item.src}
                   alt={item.title}
+                  loading="lazy"
                   style={{
                     width: "100%",
                     objectFit: "cover",
@@ -240,6 +266,11 @@ export default function StudentWork() {
               </div>
             ))}
           </div>
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setPage}
+          />
         </div>
       </section>
 
@@ -317,6 +348,7 @@ export default function StudentWork() {
                   <SmartImage
                     src={p.image}
                     alt={p.title}
+                    loading="lazy"
                     style={{
                       width: "100%",
                       height: "100%",

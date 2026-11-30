@@ -10,6 +10,7 @@ import GeneralInquiry from "../admin/generalInquiries/model.js";
 import Subscriber from "../admin/subscribers/model.js";
 import { validId } from "../utils/ids.js";
 import { escapeRegex } from "../utils/search.js";
+import { publicApiOrigin, publicClientOrigin } from "../utils/urls.js";
 import {
   sendEmailQuietly,
   sendInquiryConfirmationEmail,
@@ -27,21 +28,8 @@ const INQUIRY_SOURCES = {
 const tokenHash = token =>
   crypto.createHash("sha256").update(token).digest("hex");
 
-function apiUrlFromRequest(req) {
-  if (process.env.API_URL || process.env.API_BASE) {
-    return (process.env.API_URL || process.env.API_BASE).replace(/\/$/, "");
-  }
-  const protocol =
-    req.get("x-forwarded-proto")?.split(",")[0]?.trim() || req.protocol;
-  return `${protocol}://${req.get("host")}`;
-}
-
-function clientUrl() {
-  return (process.env.CLIENT_URL || process.env.SITE_URL || "http://localhost:8443").replace(/\/$/, "");
-}
-
 function redirectWithStatus(res, status) {
-  return res.redirect(302, `${clientUrl()}/?subscription=${status}`);
+  return res.redirect(302, `${publicClientOrigin()}/?subscription=${status}`);
 }
 
 function inquirySource(value) {
@@ -50,7 +38,7 @@ function inquirySource(value) {
 
 function redirectInquiry(res, source, status) {
   const path = INQUIRY_SOURCES[source] || INQUIRY_SOURCES.contact;
-  return res.redirect(302, `${clientUrl()}${path}?inquiry=${status}`);
+  return res.redirect(302, `${publicClientOrigin()}${path}?inquiry=${status}`);
 }
 
 function signInquiryConfirmation(kind, source, payload) {
@@ -166,7 +154,7 @@ export async function createProductInquiry(req, res) {
   };
   const token = signInquiryConfirmation("product", source, payload);
 
-  await sendInquiryConfirmationEmail(email, token, apiUrlFromRequest(req));
+  await sendInquiryConfirmationEmail(email, token, publicApiOrigin());
   res.json({ status: true, data: { email }, result: "confirmation_sent" });
 }
 
@@ -190,7 +178,7 @@ export async function createGeneralInquiry(req, res) {
   };
   const token = signInquiryConfirmation("general", source, payload);
 
-  await sendInquiryConfirmationEmail(email, token, apiUrlFromRequest(req));
+  await sendInquiryConfirmationEmail(email, token, publicApiOrigin());
   res.json({ status: true, data: { email }, result: "confirmation_sent" });
 }
 
@@ -252,7 +240,7 @@ export async function subscribe(req, res) {
     email,
     confirmToken,
     unsubscribeToken,
-    apiUrlFromRequest(req),
+    publicApiOrigin(),
   );
 
   res.json({

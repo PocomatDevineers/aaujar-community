@@ -29,7 +29,21 @@ export default function AdminHeader() {
         <h1>{title}</h1>
       </div>
       <div className="admin-header-actions">
-        <p>Welcome, {currentUser?.name || "Admin"}</p>
+        <div
+          className="admin-user-chip"
+          title={`Signed in as ${currentUser?.email || currentUser?.name || "Admin"}`}
+        >
+          <span className="admin-user-avatar">
+            {currentUser?.name?.charAt(0)?.toUpperCase() || "A"}
+          </span>
+          <span className="admin-user-details">
+            <strong>{currentUser?.name || "Admin"}</strong>
+            <small>
+              {currentUser?.role || "Staff"}
+              {currentUser?.email ? ` · ${currentUser.email}` : ""}
+            </small>
+          </span>
+        </div>
         <div className="admin-notification-center">
           <button
             type="button"

@@ -5,6 +5,7 @@ import FormStatusModal from "@/shared/components/FormStatusModal"
 import HoneypotField from "@/shared/components/HoneypotField"
 import InlineStatus from "@/shared/components/InlineStatus"
 import { useAsyncAction } from "@/shared/hooks/useAsyncAction"
+import { clearQueryParam } from "@/shared/utils/url"
 
 const EMPTY_FORM = {
   name: "",
@@ -52,8 +53,6 @@ export default function Admission() {
     const url = new URL(window.location.href)
     const inquiryStatus = url.searchParams.get("inquiry")
     if (!inquiryStatus) return
-    url.searchParams.delete("inquiry")
-    window.history.replaceState({}, "", url)
     setInquiryConfirmed(inquiryStatus === "confirmed")
     setSubmitStatus(inquiryStatus === "invalid" ? "error" : "success")
   }, [])
@@ -81,6 +80,7 @@ export default function Admission() {
       await storeGeneralInquiry(
         {
           id: String(Date.now()),
+          source: "admission",
           name: form.name.trim(),
           email: form.email.trim(),
           phone: form.phone.trim(),
@@ -93,7 +93,6 @@ export default function Admission() {
           motivation: form.why.trim(),
           message: form.message.trim(),
         },
-        "admission",
       )
       setForm(EMPTY_FORM)
       setInquiryConfirmed(false)
@@ -595,7 +594,10 @@ export default function Admission() {
                 : "We sent a confirmation link to your email. Your application will be saved only after you confirm."
               : "Please check your details and try again."
           }
-          onClose={() => setSubmitStatus(null)}
+          onClose={() => {
+            clearQueryParam("inquiry")
+            setSubmitStatus(null)
+          }}
         />
       )}
     </div>
