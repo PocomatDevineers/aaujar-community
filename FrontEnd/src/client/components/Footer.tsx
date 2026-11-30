@@ -232,7 +232,7 @@ export default function Footer() {
                 maxWidth: 300,
               }}
             >
-              A creative fashion design academy in Pokhara, Nepal — dedicated to
+              A creative fashion design academy in Pokhara, Nepal dedicated to
               individuality, craftsmanship and contemporary fashion education.
             </p>
           </div>
