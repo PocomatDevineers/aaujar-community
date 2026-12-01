@@ -16,6 +16,7 @@ jobs:
           DIGEST_URL: ${{ vars.DIGEST_URL || 'https://aaujar-api.onrender.com/api/digest/send' }}
         run: |
           curl --fail --silent --show-error \
+            --retry 3 --retry-delay 10 --retry-all-errors --max-time 240 \
             --request POST \
             --header "x-digest-secret: $DIGEST_SECRET" \
             "$DIGEST_URL"
