@@ -233,7 +233,7 @@ export default function Footer() {
               }}
             >
               A creative fashion design academy in Pokhara, Nepal dedicated to
-              individuality, craftsmanship and contemporary fashion education.
+              individuality, craftsmanship and contemporary fashion education
             </p>
           </div>
           <nav style={{ display: "flex", flexDirection: "column", gap: 10 }}>
