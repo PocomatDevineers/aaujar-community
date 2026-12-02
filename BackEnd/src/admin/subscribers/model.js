@@ -14,8 +14,10 @@ const subscriberSchema = new mongoose.Schema({
   confirmTokenHash: { type: String },
   confirmExpiresAt: { type: Date },
   unsubscribeTokenHash: { type: String },
+  lastDigestAt: { type: Date, default: null },
 }, { timestamps: true });
 
 subscriberSchema.index({ email: 1 }, { unique: true });
+subscriberSchema.index({ status: 1, lastDigestAt: 1 });
 
 export default mongoose.model("Subscriber", subscriberSchema);

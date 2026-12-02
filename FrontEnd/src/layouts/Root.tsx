@@ -2,6 +2,7 @@ import { Outlet, useLocation } from "react-router"
 import { Suspense, useEffect, useState } from "react"
 import Nav from "@/client/components/Nav"
 import Footer from "@/client/components/Footer"
+import OrganisationsAndContributor from "@/client/components/OrganisationsAndContributor"
 import PageLoader from "@/shared/components/PageLoader"
 import DataStatusBanner from "@/shared/components/DataStatusBanner"
 import { useRouteMeta } from "@/shared/hooks/useRouteMeta"
@@ -49,6 +50,7 @@ export default function Root() {
           <Outlet />
         </Suspense>
       </main>
+      <OrganisationsAndContributor />
       <Footer />
     </div>
   )
