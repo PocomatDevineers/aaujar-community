@@ -18,6 +18,10 @@ import {
   sendSubscriptionConfirmationEmail,
 } from "../utils/email.js";
 import { verifyMailingUnsubscribeToken } from "../utils/mailingToken.js";
+import {
+  addSubscriberToSegment,
+  removeSubscriberFromSegment,
+} from "../utils/resend.js";
 
 const SUBSCRIPTION_TOKEN_MS = 7 * 24 * 60 * 60 * 1000;
 const INQUIRY_SOURCES = {
@@ -27,6 +31,36 @@ const INQUIRY_SOURCES = {
 };
 const tokenHash = token =>
   crypto.createHash("sha256").update(token).digest("hex");
+
+async function syncContactToSegment(subscriber) {
+  try {
+    const synced = await addSubscriberToSegment(subscriber.email);
+    if (synced) {
+      subscriber.segmentSyncedAt = new Date();
+      await subscriber.save();
+    }
+  } catch (error) {
+    console.error(
+      `Resend contact sync failed for ${subscriber.email}:`,
+      error.message,
+    );
+  }
+}
+
+async function removeContactFromSegment(subscriber) {
+  try {
+    const removed = await removeSubscriberFromSegment(subscriber.email);
+    if (removed && subscriber.segmentSyncedAt) {
+      subscriber.segmentSyncedAt = null;
+      await subscriber.save();
+    }
+  } catch (error) {
+    console.error(
+      `Resend contact removal failed for ${subscriber.email}:`,
+      error.message,
+    );
+  }
+}
 
 function redirectWithStatus(res, status) {
   return res.redirect(302, `${publicClientOrigin()}/?subscription=${status}`);
@@ -270,6 +304,7 @@ export async function confirmSubscription(req, res) {
   subscriber.confirmTokenHash = undefined;
   subscriber.confirmExpiresAt = undefined;
   await subscriber.save();
+  await syncContactToSegment(subscriber);
 
   return redirectWithStatus(res, "confirmed");
 }
@@ -295,6 +330,7 @@ export async function unsubscribeSubscription(req, res) {
   subscriber.confirmTokenHash = undefined;
   subscriber.confirmExpiresAt = undefined;
   await subscriber.save();
+  await removeContactFromSegment(subscriber);
 
   return redirectWithStatus(res, "unsubscribed");
 }

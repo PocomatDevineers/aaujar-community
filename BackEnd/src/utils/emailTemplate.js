@@ -9,6 +9,7 @@ export function escapeHtml(value) {
 
 function safeUrl(value) {
   const url = String(value ?? "").trim();
+  if (/^\{\{\{[^}]+\}\}\}$/.test(url)) return url;
   return /^https?:\/\//i.test(url) ? url : "#";
 }
 

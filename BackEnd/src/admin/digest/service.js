@@ -5,8 +5,13 @@ import { createMailingUnsubscribeToken } from "../../utils/mailingToken.js";
 import { publicApiOrigin } from "../../utils/urls.js";
 import {
   emailConfigured,
+  sendDigestBroadcast,
   sendSubscriberDigestEmail,
 } from "../../utils/email.js";
+import {
+  addSubscriberToSegment,
+  broadcastConfigured,
+} from "../../utils/resend.js";
 
 const STATE_KEY = "content-digest";
 const LOCK_MS = 5 * 60 * 1000;
@@ -60,21 +65,124 @@ function pendingItems(subscriber, events, legacySentAt) {
     }));
 }
 
-async function pruneContentEvents(subscribers, legacySentAt, now) {
-  const watermarks = subscribers
-    .map((subscriber) => effectiveWatermark(subscriber, legacySentAt))
-    .filter(Boolean);
-  const deliveredThrough = watermarks.length
-    ? Math.min(...watermarks.map((date) => date.getTime()))
-    : now.getTime();
+async function pruneEvents(deliveredThrough, now) {
+  const delivered = deliveredThrough ? deliveredThrough.getTime() : now.getTime();
   const cutoff = Math.min(
     now.getTime(),
-    Math.max(now.getTime() - retentionMs(), deliveredThrough),
+    Math.max(now.getTime() - retentionMs(), delivered),
   );
   const result = await ContentEvent.deleteMany({
     createdAt: { $lt: new Date(cutoff) },
   });
   return result.deletedCount || 0;
+}
+
+async function pruneContentEvents(subscribers, legacySentAt, now) {
+  const watermarks = subscribers
+    .map((subscriber) => effectiveWatermark(subscriber, legacySentAt))
+    .filter(Boolean);
+  const deliveredThrough = watermarks.length
+    ? new Date(Math.min(...watermarks.map((date) => date.getTime())))
+    : null;
+  return pruneEvents(deliveredThrough, now);
+}
+
+function itemsSince(events, watermark) {
+  return events
+    .filter((event) => !watermark || new Date(event.createdAt) > watermark)
+    .map((event) => ({
+      type: event.type,
+      title: event.title,
+      url: event.url,
+    }));
+}
+
+async function syncPendingContacts(subscribers, now) {
+  const pending = subscribers.filter((subscriber) => !subscriber.segmentSyncedAt);
+  const syncedIds = [];
+  let failed = 0;
+
+  for (const subscriber of pending) {
+    try {
+      await addSubscriberToSegment(subscriber.email);
+      syncedIds.push(subscriber._id);
+    } catch (error) {
+      failed += 1;
+      console.error(
+        `Resend contact sync failed for ${subscriber.email}:`,
+        error.message,
+      );
+    }
+  }
+
+  if (syncedIds.length) {
+    await Subscriber.updateMany(
+      { _id: { $in: syncedIds } },
+      { $set: { segmentSyncedAt: now } },
+    );
+  }
+
+  return { pending: pending.length, synced: syncedIds.length, failed };
+}
+
+async function runBroadcastDigest(startedAt, state) {
+  const subscribers = await Subscriber.find({ status: "Active" }).lean();
+  const events = await ContentEvent.find({
+    createdAt: { $lte: startedAt },
+  })
+    .sort({ createdAt: 1 })
+    .lean();
+  const legacySentAt = maxDate(
+    ...events.filter((event) => event.sentAt).map((event) => event.sentAt),
+  );
+  const watermark = maxDate(
+    state.lastSentAt ? new Date(state.lastSentAt) : null,
+    legacySentAt,
+  );
+
+  const sync = await syncPendingContacts(subscribers, startedAt);
+  const items = itemsSince(events, watermark);
+
+  if (!items.length) {
+    if (sync.failed > 0) {
+      await DigestState.updateOne(
+        { key: STATE_KEY },
+        { $set: { pendingRetry: true } },
+      );
+    } else {
+      await clearPendingRetry();
+    }
+    const deletedEvents = await pruneEvents(watermark, startedAt);
+    return {
+      status: true,
+      result: "nothing_to_send",
+      sent: 0,
+      sync,
+      deletedEvents,
+    };
+  }
+
+  const broadcastId = await sendDigestBroadcast(items);
+  await Subscriber.updateMany(
+    { status: "Active" },
+    { $set: { lastDigestAt: startedAt } },
+  );
+  await DigestState.updateOne(
+    { key: STATE_KEY },
+    { $set: { lastSentAt: startedAt, pendingRetry: sync.failed > 0 } },
+  );
+  const deletedEvents = await pruneEvents(startedAt, startedAt);
+
+  return {
+    status: true,
+    result: "broadcast_sent",
+    sent: subscribers.length,
+    recipients: subscribers.length,
+    broadcastId,
+    sync,
+    events: events.length,
+    deletedEvents,
+  };
 }
 
 async function acquireLock(now) {
@@ -133,6 +241,10 @@ export async function runDigest({ force = false } = {}) {
       startedAt.getTime() - lastSentAt.getTime() < intervalMs()
     ) {
       return { status: true, result: "not_due", sent: 0 };
+    }
+
+    if (broadcastConfigured()) {
+      return await runBroadcastDigest(startedAt, state);
     }
 
     const subscribers = await Subscriber.find({ status: "Active" }).lean();

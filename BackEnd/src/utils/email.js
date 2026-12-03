@@ -1,52 +1,56 @@
-import nodemailer from "nodemailer";
 import { renderEmailTemplate } from "./emailTemplate.js";
+import { sendBroadcast } from "./resend.js";
 
-let transporter;
-
-function smtpConfigured() {
-  return Boolean(
-    process.env.SMTP_HOST &&
-      process.env.SMTP_USER &&
-      process.env.SMTP_PASS &&
-      process.env.MAIL_FROM,
-  );
+function resendConfigured() {
+  return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
 }
 
 export function emailConfigured() {
-  return smtpConfigured();
+  return resendConfigured();
+}
+
+function envFlag(name, fallback = false) {
+  const value = process.env[name];
+  if (value == null || value === "") return fallback;
+  return ["1", "true", "yes", "on"].includes(String(value).trim().toLowerCase());
+}
+
+export function ownerAlertsEnabled() {
+  return envFlag("EMAIL_OWNER_ALERTS", false);
+}
+
+export function statusUpdatesEnabled() {
+  return envFlag("EMAIL_STATUS_UPDATES", false);
 }
 
 function siteUrl() {
   return (process.env.SITE_URL || "https://aaujarbyajita.com.np").replace(/\/$/, "");
 }
 
-function getTransporter() {
-  if (!transporter) {
-    const port = Number(process.env.SMTP_PORT || 587);
-    transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port,
-      secure: port === 465,
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-      },
-    });
-  }
-  return transporter;
-}
-
 async function sendEmail({ to, subject, text, html }) {
-  if (!emailConfigured()) return null;
+  if (!resendConfigured()) return null;
 
-  await getTransporter().sendMail({
-    from: process.env.MAIL_FROM,
-    to,
-    subject,
-    text,
-    html,
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: process.env.EMAIL_FROM,
+      to,
+      subject,
+      text,
+      html,
+    }),
   });
-  return "SMTP";
+
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(`Resend returned ${response.status}: ${detail}`);
+  }
+
+  return "Resend";
 }
 
 export async function sendEmailQuietly(send) {
@@ -87,7 +91,9 @@ function inquiryLabel(inquiry) {
 }
 
 export async function sendOwnerInquiryEmail(inquiry, kind = "general") {
-  const to = process.env.OWNER_EMAIL || process.env.MAIL_FROM;
+  if (!ownerAlertsEnabled()) return null;
+
+  const to = process.env.OWNER_EMAIL || process.env.EMAIL_FROM;
   if (!to) return null;
 
   const title = inquiryLabel({ ...inquiry, source: inquiry.source || kind });
@@ -123,6 +129,8 @@ const STATUS_COPY = {
 };
 
 export async function sendInquiryStatusEmail(to, inquiry, status) {
+  if (!statusUpdatesEnabled()) return null;
+
   const copy = STATUS_COPY[status];
   if (!copy || !to) return null;
 
@@ -149,10 +157,11 @@ export async function sendInquiryStatusEmail(to, inquiry, status) {
   });
 }
 
-export async function sendSubscriberDigestEmail(to, items, unsubscribeUrl) {
-  if (!to || !items.length) return null;
+const DIGEST_SUBJECT = "What's new at AAUJAR";
+const RESEND_UNSUBSCRIBE_PLACEHOLDER = "{{{RESEND_UNSUBSCRIBE_URL}}}";
 
-  const mail = renderEmailTemplate({
+function buildDigestMail(items, unsubscribeUrl) {
+  return renderEmailTemplate({
     preheader: "Fresh work, products and studio moments from AAUJAR",
     eyebrow: "From the studio",
     title: "What's new at AAUJAR",
@@ -168,8 +177,20 @@ export async function sendSubscriberDigestEmail(to, items, unsubscribeUrl) {
     siteUrl: siteUrl(),
     unsubscribeUrl,
   });
+}
 
-  return sendEmail({ to, subject: "What's new at AAUJAR", ...mail });
+export async function sendSubscriberDigestEmail(to, items, unsubscribeUrl) {
+  if (!to || !items.length) return null;
+
+  const mail = buildDigestMail(items, unsubscribeUrl);
+  return sendEmail({ to, subject: DIGEST_SUBJECT, ...mail });
+}
+
+export async function sendDigestBroadcast(items) {
+  if (!items.length) return null;
+
+  const mail = buildDigestMail(items, RESEND_UNSUBSCRIBE_PLACEHOLDER);
+  return sendBroadcast({ subject: DIGEST_SUBJECT, ...mail });
 }
 
 export async function sendPasswordResetEmail(to, token) {
