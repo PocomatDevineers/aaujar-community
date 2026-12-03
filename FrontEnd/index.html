@@ -27,8 +27,57 @@
         href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Dancing+Script:wght@400;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
       />
     </noscript>
+    <meta
+      name="description"
+      content="AAUJAR BY AJITA is a premium fashion design academy in Pokhara, Nepal, offering hands-on courses in design, pattern making, couture and portfolio building."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AAUJAR BY AJITA" />
+    <meta
+      property="og:image"
+      content="https://images.unsplash.com/photo-1664076458686-3449062080ac?w=1200&h=750&fit=crop&auto=format&q=60"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "EducationalOrganization",
+        "name": "AAUJAR BY AJITA",
+        "description": "A premium fashion design academy in Pokhara, Nepal, offering hands-on courses in design, pattern making, couture and portfolio building.",
+        "url": "https://aaujar.com",
+        "logo": "https://aaujar.com/favicon.ico",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Pokhara",
+          "addressCountry": "NP"
+        },
+        "areaServed": "Nepal",
+        "knowsAbout": [
+          "Fashion Design",
+          "Pattern Making",
+          "Couture",
+          "Portfolio Building"
+        ]
+      }
+    </script>
     <script>
-      if (location.pathname.replace(/\/+$/, "") === "/shop") {
+      const normalizedPath = location.pathname.replace(/\/+$/, "")
+      if (normalizedPath === "") {
+        const hero = (width) =>
+          `https://images.unsplash.com/photo-1664076458686-3449062080ac?w=${width}&h=${Math.round(width * 0.625)}&fit=crop&auto=format&q=60`
+        const link = document.createElement("link")
+        link.rel = "preload"
+        link.as = "image"
+        link.setAttribute("fetchpriority", "high")
+        link.setAttribute("imagesizes", "100vw")
+        link.setAttribute(
+          "imagesrcset",
+          [768, 1280, 1920].map((width) => `${hero(width)} ${width}w`).join(", "),
+        )
+        link.href = hero(1920)
+        document.head.appendChild(link)
+      }
+      if (normalizedPath === "/shop") {
         const hero = (width, height) =>
           `https://images.unsplash.com/photo-1573879500655-98f2012dd1db?w=${width}&h=${height}&fit=crop&auto=format&q=40`
         const link = document.createElement("link")

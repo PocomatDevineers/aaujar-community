@@ -1,32 +1,36 @@
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 import { RouterProvider } from "react-router"
 import { router } from "@/app/routes"
-import { AdminProvider } from "@/admin/context/AdminContext"
-import { SiteDataProvider } from "@/shared/context/SiteDataContext"
+import { SiteDataProvider, useSiteData } from "@/shared/context/SiteDataContext"
 import { SyncStatusProvider, useSyncStatus } from "@/shared/context/SyncStatusContext"
 import { syncFromApi } from "@/shared/utils/sync"
 
 export default function App() {
   return (
     <SyncStatusProvider>
-      <AppContent />
+      <SiteDataProvider>
+        <SiteSync />
+        <RouterProvider router={router} />
+      </SiteDataProvider>
     </SyncStatusProvider>
   )
 }
 
-function AppContent() {
+function SiteSync() {
   const { setResult } = useSyncStatus()
-  const [version, setVersion] = useState(0)
+  const { refreshSiteData } = useSiteData()
 
   useEffect(() => {
-    void syncFromApi(setResult).finally(() => setVersion((current) => current + 1))
-  }, [setResult])
+    let cancelled = false
+    void syncFromApi((ok) => {
+      if (cancelled) return
+      setResult(ok)
+      if (ok) refreshSiteData()
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [setResult, refreshSiteData])
 
-  return (
-    <SiteDataProvider key={`site-${version}`}>
-      <AdminProvider key={`admin-${version}`}>
-        <RouterProvider router={router} key={version} />
-      </AdminProvider>
-    </SiteDataProvider>
-  )
+  return null
 }

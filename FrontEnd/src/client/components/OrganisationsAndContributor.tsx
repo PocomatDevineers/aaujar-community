@@ -94,6 +94,8 @@ export default function OrganisationsAndContributor() {
                   <img
                     src={organisation.logo}
                     alt={`${organisation.name} logo`}
+                    width={225}
+                    height={225}
                     loading="lazy"
                     decoding="async"
                   />

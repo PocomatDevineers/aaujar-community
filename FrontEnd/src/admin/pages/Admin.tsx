@@ -15,9 +15,17 @@ import InquiryModal from "@/admin/components/modals/InquiryModal"
 import StaffModal from "@/admin/components/modals/StaffModal"
 import FormStatusModal from "@/shared/components/FormStatusModal"
 import ConfirmationModal from "@/admin/components/ConfirmationModal"
-import { useAdmin } from "@/admin/context/AdminContext"
+import { AdminProvider, useAdmin } from "@/admin/context/AdminContext"
 
 export default function Admin() {
+  return (
+    <AdminProvider>
+      <AdminShell />
+    </AdminProvider>
+  )
+}
+
+function AdminShell() {
   const {
     adminTheme,
     view,

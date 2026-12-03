@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react"
 import { useNavigate } from "react-router"
-import { I, COURSES } from "@/shared/data/data"
+import { I, COURSES, HERO_IMAGE_SRCSET, resizeImage } from "@/shared/data/data"
 
 function useReveal(cls = "reveal") {
   const ref = useRef<HTMLDivElement>(null)
@@ -73,6 +73,10 @@ export default function Home() {
         >
           <img
             src={I.hero1}
+            srcSet={HERO_IMAGE_SRCSET}
+            sizes="100vw"
+            width={1920}
+            height={1200}
             alt="Fashion editorial"
             fetchPriority="high"
             decoding="async"
@@ -191,7 +195,7 @@ export default function Home() {
             }}
           >
             <span
-              className="animate-fade-up delay-400 block"
+              className="animate-hero-title block"
               style={{
                 fontSize: "clamp(3.5rem,13vw,11rem)",
                 letterSpacing: "-0.02em",
@@ -200,7 +204,7 @@ export default function Home() {
               AAUJAR
             </span>
             <span
-              className="animate-fade-up delay-600 block"
+              className="animate-hero-title delay-200 block"
               style={{
                 fontSize: "clamp(1.4rem,5vw,4.5rem)",
                 letterSpacing: "0.18em",
@@ -305,19 +309,7 @@ export default function Home() {
             overflow: "hidden",
           }}
         >
-          <span
-            style={{
-              fontFamily: "'Playfair Display', serif",
-              fontSize: "clamp(4rem,12vw,14rem)",
-              fontWeight: 700,
-              letterSpacing: "0.1em",
-              color: "rgba(139,107,74,0.06)",
-              whiteSpace: "nowrap",
-              userSelect: "none",
-            }}
-          >
-            CRAFT / CULTURE / CREATION
-          </span>
+          <div className="home-collage-wordmark" aria-hidden="true" />
         </div>
         <div
           ref={r1}
@@ -348,7 +340,7 @@ export default function Home() {
               }}
             >
               <img
-                src={I.runway3}
+                src={resizeImage(I.runway3, 600)}
                 alt="Fashion runway"
                 loading="lazy"
                 decoding="async"
@@ -360,7 +352,7 @@ export default function Home() {
               style={{ overflow: "hidden", background: "var(--champagne)" }}
             >
               <img
-                src={I.sketch}
+                src={resizeImage(I.sketch, 500)}
                 alt="Fashion sketches"
                 loading="lazy"
                 decoding="async"
@@ -372,7 +364,7 @@ export default function Home() {
               style={{ overflow: "hidden", background: "var(--champagne)" }}
             >
               <img
-                src={I.fabric1}
+                src={resizeImage(I.fabric1, 500)}
                 alt="Fabric texture"
                 loading="lazy"
                 decoding="async"
@@ -384,7 +376,7 @@ export default function Home() {
               style={{ overflow: "hidden", background: "var(--champagne)" }}
             >
               <img
-                src={I.sewing}
+                src={resizeImage(I.sewing, 500)}
                 alt="Sewing studio"
                 loading="lazy"
                 decoding="async"
@@ -396,7 +388,7 @@ export default function Home() {
               style={{ overflow: "hidden", background: "var(--champagne)" }}
             >
               <img
-                src={I.lace}
+                src={resizeImage(I.lace, 500)}
                 alt="Embroidery"
                 loading="lazy"
                 decoding="async"
@@ -477,7 +469,7 @@ export default function Home() {
                   }}
                 >
                   <img
-                    src={src}
+                    src={resizeImage(src, 240)}
                     alt=""
                     loading="lazy"
                     decoding="async"
@@ -729,7 +721,7 @@ export default function Home() {
                 }}
               >
                 <img
-                  src={src}
+                  src={resizeImage(src, 600)}
                   alt={project}
                   loading="lazy"
                   decoding="async"

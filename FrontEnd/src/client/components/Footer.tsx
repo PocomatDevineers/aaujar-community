@@ -9,7 +9,11 @@ import HoneypotField from "@/shared/components/HoneypotField"
 import InlineStatus from "@/shared/components/InlineStatus"
 import SmartImage from "@/shared/components/SmartImage"
 import { useAsyncAction } from "@/shared/hooks/useAsyncAction"
-import { clearQueryParam, externalUrl } from "@/shared/utils/url"
+import {
+  clearQueryParam,
+  externalUrl,
+  optimizedImageUrl,
+} from "@/shared/utils/url"
 
 const LINKS = [
   { label: "Home", path: "/" },
@@ -210,7 +214,7 @@ export default function Footer() {
               }}
             >
               <SmartImage
-                src={footerLogo}
+                src={optimizedImageUrl(footerLogo, 160)}
                 alt={`${business.name} — Fashion Design Academy`}
                 width={192}
                 height={192}

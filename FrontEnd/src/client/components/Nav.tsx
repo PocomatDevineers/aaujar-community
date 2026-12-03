@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import { useNavigate, useLocation } from "react-router"
 import SmartImage from "@/shared/components/SmartImage"
 import { useSiteData } from "@/shared/context/SiteDataContext"
+import { optimizedImageUrl } from "@/shared/utils/url"
 
 const LINKS = [
   { label: "HOME", path: "/" },
@@ -121,7 +122,7 @@ export default function Nav({ theme, onToggleTheme }: NavProps) {
           >
             {scrolled ? (
               <SmartImage
-                src={business.logo}
+                src={optimizedImageUrl(business.logo, 120)}
                 alt={`${business.name} — Fashion Design Academy`}
                 style={{
                   height: scrolled ? "40px" : "50px",
@@ -368,7 +369,7 @@ export default function Nav({ theme, onToggleTheme }: NavProps) {
           >
             <div style={{ background: "var(--ivory)", padding: "8px 12px" }}>
               <SmartImage
-                src={business.logo}
+                src={optimizedImageUrl(business.logo, 120)}
                 alt={business.name}
                 style={{ height: "46px", width: "auto", display: "block" }}
               />

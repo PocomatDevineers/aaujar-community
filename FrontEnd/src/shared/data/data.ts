@@ -1,9 +1,37 @@
 // ─── Shared image library ─────────────────────────────────────────
 const U = "https://images.unsplash.com/photo-"
 const F = "https://images.unsplash.com/flagged/photo-"
+
+// Above-the-fold hero image: serve a responsive, compressed variant per
+// viewport width so the LCP image downloads smaller and faster.
+const heroPhoto = U + "1664076458686-3449062080ac"
+const heroImage = (width: number) =>
+  `${heroPhoto}?w=${width}&h=${Math.round(width * 0.625)}&fit=crop&auto=format&q=60`
+export const HERO_IMAGE_SRCSET = [
+  [768, 480],
+  [1280, 800],
+  [1920, 1200],
+]
+  .map(([width]) => `${heroImage(width)} ${width}w`)
+  .join(", ")
+export const HERO_IMAGE_URL = heroImage(1920)
+
+// Downscale an Unsplash URL to a smaller width while keeping its aspect ratio.
+// Used for images rendered far smaller than their source resolution.
+export function resizeImage(url: string, width: number) {
+  const widthMatch = url.match(/[?&]w=(\d+)/)
+  if (!widthMatch) return url
+  const originalWidth = Number(widthMatch[1])
+  const heightMatch = url.match(/[?&]h=(\d+)/)
+  const ratio = heightMatch ? Number(heightMatch[1]) / originalWidth : 0.75
+  return url
+    .replace(/([?&])w=\d+/, `$1w=${width}`)
+    .replace(/([?&])h=\d+/, `$1h=${Math.round(width * ratio)}`)
+}
+
 export const I = {
   // models / editorial
-  hero1: U + "1664076458686-3449062080ac?w=1920&h=1200&fit=crop&auto=format",
+  hero1: HERO_IMAGE_URL,
   modelWhite:
     U + "1659522761084-79196b64abe4?w=900&h=1200&fit=crop&auto=format",
   modelBlack:

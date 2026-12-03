@@ -1,11 +1,11 @@
 import { lazy } from "react"
 import { createBrowserRouter, Navigate } from "react-router"
 import Root from "@/layouts/Root"
-import Shop from "@/client/pages/Shop"
+import Home from "@/client/pages/Home"
 import { hasSession } from "@/shared/utils/api"
 
-const Home = lazy(() => import("@/client/pages/Home"))
 const About = lazy(() => import("@/client/pages/About"))
+const Shop = lazy(() => import("@/client/pages/Shop"))
 const Courses = lazy(() => import("@/client/pages/Courses"))
 const CourseDetail = lazy(() => import("@/client/pages/CourseDetail"))
 const StudentWork = lazy(() => import("@/client/pages/StudentWork"))
