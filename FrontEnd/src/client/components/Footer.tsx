@@ -223,7 +223,7 @@ export default function Footer() {
             </div>
             <p
               className="section-label"
-              style={{ color: "var(--muted-brown)" }}
+              style={{color: "var(--muted-brown)" }}
             >
               {business.tagline}
             </p>
