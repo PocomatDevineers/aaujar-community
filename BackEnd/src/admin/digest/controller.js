@@ -1,25 +1,41 @@
-import { runDigest } from "./service.js";
+import { sendManualDigest } from "./service.js";
 
 export async function sendContentDigest(req, res) {
-  const secret = process.env.DIGEST_SECRET;
-  if (!secret) {
-    return res.status(503).json({
+  try {
+    const result = await sendManualDigest();
+
+    if (!result.ok) {
+      const status =
+        result.code === "email_not_configured" ||
+        result.code === "broadcast_not_configured"
+          ? 503
+          : 409;
+      return res.status(status).json({
+        status: false,
+        message: result.message,
+        result: result.code,
+      });
+    }
+
+    return res.json({
+      status: true,
+      result: result.result,
+      data: {
+        sent: result.sent,
+        broadcastId: result.broadcastId,
+        lastSentAt: result.lastSentAt,
+      },
+    });
+  } catch (error) {
+    const detail =
+      error?.data?.message ||
+      error?.data?.error?.message ||
+      error?.message ||
+      "Unknown error";
+    console.error("Manual digest failed:", detail);
+    return res.status(502).json({
       status: false,
-      message: "Digest secret is not configured.",
+      message: `The digest could not be sent: ${detail}`,
     });
   }
-
-  if (req.get("x-digest-secret") !== secret) {
-    return res.status(401).json({ status: false, message: "Unauthorized." });
-  }
-
-  const result = await runDigest({ force: true });
-  if (!result.status) {
-    return res.status(503).json({
-      status: false,
-      message: "Email provider is not configured.",
-    });
-  }
-
-  return res.json(result);
 }

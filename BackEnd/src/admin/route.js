@@ -8,6 +8,7 @@ import staffRoutes from "./auth/staffRoutes.js";
 import productInquiryRoutes from "./productInquiries/route.js";
 import generalInquiryRoutes from "./generalInquiries/route.js";
 import subscriberRoutes from "./subscribers/route.js";
+import digestRoutes from "./digest/route.js";
 import uploadRoutes from "./uploads/route.js";
 
 const router = Router();
@@ -25,6 +26,7 @@ router.use("/staff", staffRoutes);
 router.use("/product-inquiries", productInquiryRoutes);
 router.use("/general-inquiries", generalInquiryRoutes);
 router.use("/subscribers", subscriberRoutes);
+router.use("/digest", digestRoutes);
 router.use("/uploads", uploadRoutes);
 
 export default router;

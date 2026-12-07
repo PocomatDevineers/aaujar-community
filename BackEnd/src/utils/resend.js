@@ -104,6 +104,14 @@ export async function removeSubscriberFromSegment(email) {
   return true;
 }
 
+export async function deleteSubscriberContact(email) {
+  if (!configured() || !email) return false;
+
+  await ignoreStatus(request(contactPath(email), { method: "DELETE" }), [404]);
+
+  return true;
+}
+
 export async function sendBroadcast({ subject, html, text }) {
   if (!broadcastConfigured()) return null;
 

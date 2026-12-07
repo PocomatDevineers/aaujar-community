@@ -21,6 +21,7 @@ export default function SubscribersView() {
     changeSubscriberStatus,
     setPendingDeletion,
     removeSubscriber,
+    sendSubscriberDigest,
     busyAction,
   } = useAdmin()
 
@@ -81,16 +82,28 @@ export default function SubscribersView() {
             <p className="section-label">AUDIENCE</p>
             <h2>Website subscribers</h2>
           </div>
-          <button
-            type="button"
-            onClick={exportSubscribers}
-            disabled={!subscribers.length || Boolean(busyAction)}
-            title="Export subscribers as CSV"
-          >
-            {busyAction === "exportSubscribers"
-              ? "EXPORTING…"
-              : "EXPORT CSV ↓"}
-          </button>
+          <div className="admin-heading-actions">
+            <button
+              type="button"
+              onClick={() => sendSubscriberDigest()}
+              disabled={Boolean(busyAction)}
+              title="Send a digest of new content to all active subscribers"
+            >
+              {busyAction === "sendSubscriberDigest"
+                ? "SENDING…"
+                : "SEND DIGEST"}
+            </button>
+            <button
+              type="button"
+              onClick={exportSubscribers}
+              disabled={!subscribers.length || Boolean(busyAction)}
+              title="Export subscribers as CSV"
+            >
+              {busyAction === "exportSubscribers"
+                ? "EXPORTING…"
+                : "EXPORT CSV ↓"}
+            </button>
+          </div>
         </div>
         <div className="admin-list-tools">
           <div className="collection-search">

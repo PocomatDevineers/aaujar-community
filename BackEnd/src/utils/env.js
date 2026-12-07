@@ -1,3 +1,9 @@
 import dotenv from "dotenv";
 
-dotenv.config();
+const envFile = process.env.ENV_FILE || process.env.DOTENV_CONFIG_PATH;
+
+if (envFile) {
+  dotenv.config({ path: envFile });
+} else {
+  dotenv.config();
+}

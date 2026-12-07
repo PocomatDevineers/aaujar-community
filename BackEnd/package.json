@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "nodemon index.js",
+    "dev:local": "ENV_FILE=.env.local nodemon index.js",
     "start": "node index.js",
+    "start:local": "ENV_FILE=.env.local node index.js",
     "seed:admin": "node src/admin/auth/seed.js",
     "seed:demo": "node scripts/seed-demo-data.js",
     "migrate:staff": "node src/admin/auth/migrateStaff.js",

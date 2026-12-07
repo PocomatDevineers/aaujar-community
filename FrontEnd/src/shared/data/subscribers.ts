@@ -37,6 +37,14 @@ export async function updateSubscriberStatus(
   await apiPatch(`/admin/subscribers/${id}`, { status })
 }
 
+export async function sendDigestNow() {
+  return apiPost<{
+    sent: number
+    broadcastId?: string
+    lastSentAt?: string
+  }>("/admin/digest/send", {})
+}
+
 export async function deleteSubscriber(id: string) {
   await apiDelete(`/admin/subscribers/${id}`)
 }

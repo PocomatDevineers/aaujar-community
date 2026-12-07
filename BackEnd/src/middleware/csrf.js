@@ -2,7 +2,7 @@ import { CSRF_COOKIE_NAME, readCookie } from "../utils/cookies.js";
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 const LOGIN_PATH = "/api/auth/login";
-const PUBLIC_WRITE_PREFIXES = ["/api/subscribers", "/api/inquiries", "/api/digest"];
+const PUBLIC_WRITE_PREFIXES = ["/api/subscribers", "/api/inquiries"];
 
 function isPublicWrite(path) {
   return PUBLIC_WRITE_PREFIXES.some(

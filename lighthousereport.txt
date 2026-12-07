@@ -1,0 +1,150 @@
+# **Website Audit Report – Lighthouse Performance Analysis**
+
+Based on the second uploaded Lighthouse report · December 3, 2026
+
+## **1. Overall Score**
+
+**Overall average score**
+
+# **91.8/100**
+
+Calculated average of the five Lighthouse category scores; this is not an official Lighthouse combined score.
+
+| Category         | Score      |
+| ---------------- | ---------- |
+| Performance      | **59/100** |
+| Accessibility    | 100/100    |
+| Best Practices   | 100/100    |
+| SEO              | 100/100    |
+| Agentic Browsing | 100/100    |
+
+**Main finding:** The website's biggest weakness is performance. The other four categories received full scores.
+
+## **2. Website Flaws and Point Deductions**
+
+### **1. Slow First Contentful Paint (FCP)**
+
+7/100 metric score
+
+- **Measured time:** 3.0 seconds
+- **Issue:** The first visible text or image takes too long to appear.
+- **Why points were deducted:** Visitors have to wait before seeing meaningful page content.
+- **Recommended fix:** Reduce render-blocking resources, optimize CSS and JavaScript, and prioritize important above-the-fold content.
+
+### **2. Slow Largest Contentful Paint (LCP)**
+
+5/100 metric score
+
+- **Measured time:** 5.7 seconds
+- **Issue:** The largest visible content element takes too long to load.
+- **Why points were deducted:** The main page content does not become visible quickly enough.
+- **Recommended fix:** Optimize the hero image, preload important images, reduce server response time, and prioritize critical resources.
+
+### **3. Slow Speed Index**
+
+23/100 metric score
+
+- **Measured time:** 3.1 seconds
+- **Issue:** The page takes too long to become visually complete.
+- **Why points were deducted:** The page's visible content is populated more slowly than recommended.
+- **Recommended fix:** Optimize images, reduce unnecessary scripts, and improve initial rendering.
+
+### **4. Large JavaScript Payload**
+
+Failed audit
+
+- **Estimated unused JavaScript:** 781 KiB
+- **Why points were deducted:** A significant amount of JavaScript is downloaded but not used during the initial page load.
+- **Main resources identified:**
+  - React DOM
+  - React Router
+  - Vite client
+  - React bundle
+- **Recommended fix:** Use code splitting, lazy loading, and remove unnecessary dependencies or code.
+
+### **5. Unminified JavaScript**
+
+Failed audit
+
+- **Estimated savings:** 4,418 KiB
+- **Issue:** JavaScript files are not minified.
+- **Why points were deducted:** Unminified scripts increase the amount of data transferred and can slow page loading.
+- **Recommended fix:** Build and test the production version with JavaScript minification enabled.
+
+### **6. Large Network Payload**
+
+50/100 audit score
+
+- **Total page payload:** 7,136 KiB
+- **Issue:** The website downloads a large amount of data.
+- **Why points were deducted:** Large resources increase loading time and network usage.
+- **Main contributors:**
+  - React DOM: approximately 3,133 KiB
+  - React Router: approximately 1,727 KiB
+  - Vite client: approximately 224 KiB
+- **Recommended fix:** Reduce JavaScript bundle size, optimize images, and load resources only when needed.
+
+### **7. Unused CSS**
+
+50/100 audit score
+
+- **Estimated savings:** 13 KiB
+- **Issue:** A large portion of the inspected CSS is unused.
+- **Why points were deducted:** Unnecessary styles increase the stylesheet size.
+- **Recommended fix:** Remove unused CSS and ensure the production build includes only required styles.
+
+### **8. Time to Interactive**
+
+31/100 metric score
+
+- **Measured time:** 5.7 seconds
+- **Issue:** The page takes too long to reach the point where it is fully interactive.
+- **Why points were deducted:** Visitors may have to wait before the page is ready for interaction.
+- **Recommended fix:** Reduce JavaScript execution and prioritize essential page functionality.
+
+### **9. Document Request Latency**
+
+50/100 audit score
+
+- **Estimated savings:** 3 KiB
+- **Issue:** Lighthouse identified an opportunity to improve document request delivery.
+- **Why points were deducted:** The audit identified a small potential improvement in the initial document response.
+- **Recommended fix:** Review document delivery and server response configuration.
+
+## **3. Metrics That Passed**
+
+These metrics did not cause performance deductions:
+
+| Metric                  | Result  | Status |
+| ----------------------- | ------- | ------ |
+| Total Blocking Time     | 0 ms    | Passed |
+| Cumulative Layout Shift | 0.009   | Passed |
+| HTTPS                   | Passed  | Passed |
+| Accessibility           | 100/100 | Passed |
+| SEO                     | 100/100 | Passed |
+| Best Practices          | 100/100 | Passed |
+
+## **4. Recommended Priority of Fixes**
+
+1. Improve Largest Contentful Paint.
+2. Improve First Contentful Paint.
+3. Reduce JavaScript bundle size and unused JavaScript.
+4. Minify JavaScript and CSS in the production build.
+5. Reduce the total network payload.
+6. Remove unused CSS.
+7. Improve Time to Interactive.
+8. Review document delivery.
+
+## **5. Final Conclusion**
+
+The second Lighthouse report gives the website a **Performance score of 59/100**, while Accessibility, Best Practices, SEO, and Agentic Browsing all score 100/100.
+
+The main problems are slow content rendering, large JavaScript files, unused resources, and a high total page payload. These issues affect the website's loading speed and user experience.
+
+**Important testing note:** The report was generated using `localhost:5173`, and the resources include Vite development files. Therefore, the JavaScript size and minification findings should be verified with a production build before treating them as final production issues.
+
+The most important improvement is to optimize the initial page load while preserving the website's existing design and functionality.
+
+Source: Uploaded Lighthouse JSON report, Lighthouse 13.5.0.&#x20;
+
+lighthousereport(1).txt

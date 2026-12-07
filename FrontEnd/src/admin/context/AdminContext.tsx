@@ -58,6 +58,7 @@ import {
 } from "@/shared/data/generalInquiries"
 import {
   deleteSubscriber,
+  sendDigestNow,
   updateSubscriberStatus,
   type Subscriber,
 } from "@/shared/data/subscribers"
@@ -324,6 +325,7 @@ type AdminContextValue = {
   ) => Promise<void> | void
   removeSubscriber: (subscriber: Subscriber) => Promise<void> | void
   exportSubscribers: () => Promise<void> | void
+  sendSubscriberDigest: () => Promise<void> | void
   exportInquiries: () => Promise<void> | void
   confirmPendingDeletion: () => Promise<void> | void
 }
@@ -1619,6 +1621,31 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       }
     })
 
+  const sendSubscriberDigest = () =>
+    runAction("sendSubscriberDigest", async () => {
+      try {
+        const response = await sendDigestNow()
+        const sent = response.data?.sent ?? 0
+        const dryRun = response.result === "dry_run"
+        setAdminFeedback({
+          status: "success",
+          title: dryRun ? "Digest dry run complete." : "Digest sent.",
+          message: dryRun
+            ? `Dry run: would send ${sent} update(s) to your active subscribers. No email was sent.`
+            : `A broadcast with ${sent} update(s) was sent to your active subscribers.`,
+        })
+      } catch (error) {
+        setAdminFeedback({
+          status: "error",
+          title: "Digest not sent.",
+          message:
+            error instanceof Error
+              ? error.message
+              : "The digest could not be sent. Please try again.",
+        })
+      }
+    })
+
   const exportInquiries = () =>
     runAction("exportInquiries", () => {
       try {
@@ -1862,6 +1889,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         changeSubscriberStatus,
         removeSubscriber,
         exportSubscribers,
+        sendSubscriberDigest,
         exportInquiries,
         confirmPendingDeletion,
       }}

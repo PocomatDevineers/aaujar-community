@@ -4,8 +4,6 @@ import express from "express";
 import { connectDB } from "./src/utils/db.js";
 import publicRoutes from "./src/public/route.js";
 import adminRoutes from "./src/admin/route.js";
-import digestRoutes from "./src/admin/digest/route.js";
-import { tryDigestCatchUp } from "./src/admin/digest/service.js";
 import { errorHandler } from "./src/middleware/errorHandler.js";
 import { protect } from "./src/middleware/auth.js";
 import { csrfProtection } from "./src/middleware/csrf.js";
@@ -57,7 +55,6 @@ app.use(
 app.use(csrfProtection(allowedOrigins, isFigmaOrigin));
 app.use(express.json());
 
-app.use("/api/digest", digestRoutes);
 app.use("/api", publicRoutes);
 app.use("/admin", protect, adminRoutes);
 app.use(errorHandler);
@@ -69,7 +66,6 @@ async function start() {
   app.listen(port, () => {
     console.log(`API listening on ${port}`);
   });
-  setTimeout(tryDigestCatchUp, 15_000);
 }
 
 start().catch((error) => {

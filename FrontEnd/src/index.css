@@ -1315,6 +1315,13 @@ body {
   margin-bottom: 24px;
 }
 
+.admin-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
 .admin-panel-heading h2,
 .admin-publishing-panel h2 {
   margin-top: 6px;

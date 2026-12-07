@@ -8,6 +8,7 @@ export function createCrudHandlers({
   sort = { createdAt: -1 },
   onCreated = null,
   onUpdated = null,
+  onRemoved = null,
 }) {
   const notFound = res => res.status(404).json({ status: false, message: `${label} not found.` });
 
@@ -81,6 +82,7 @@ export function createCrudHandlers({
       if (!validId(req.params.id)) return notFound(res);
       const item = await Model.findByIdAndDelete(req.params.id);
       if (!item) return notFound(res);
+      if (onRemoved) await onRemoved(item, req);
       res.json({ status: true, message: "Deleted" });
     },
   };
