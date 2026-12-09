@@ -1,6 +1,7 @@
 import EmptyState from "@/shared/components/EmptyState"
 import Pagination from "@/shared/components/Pagination"
 import { useAdmin } from "@/admin/context/AdminContext"
+import { formatDateTime } from "@/shared/utils/date"
 
 export default function InquiriesView() {
   const {
@@ -147,7 +148,7 @@ export default function InquiriesView() {
                     {inquiry.quantity}
                   </p>
                 </div>
-                <time>{inquiry.date}</time>
+                <time>{formatDateTime(inquiry.date)}</time>
                 <span className="admin-badge new">{inquiry.status}</span>
                 <button
                   type="button"
@@ -234,7 +235,7 @@ export default function InquiriesView() {
                     </div>
                     <p>{inquiry.subject}</p>
                   </div>
-                  <time>{inquiry.date}</time>
+                  <time>{formatDateTime(inquiry.date)}</time>
                   <span
                     className={
                       inquiry.status === "New"

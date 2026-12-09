@@ -1,5 +1,6 @@
 import { useAdmin } from "@/admin/context/AdminContext"
 import { useSiteData } from "@/shared/context/SiteDataContext"
+import { formatDateTime } from "@/shared/utils/date"
 
 export default function OverviewView() {
   const { products, galleryItems } = useSiteData()
@@ -65,7 +66,7 @@ export default function OverviewView() {
                   <strong>{inquiry.name}</strong>
                   <p>{inquiry.subject}</p>
                 </div>
-                <time>{inquiry.date}</time>
+                <time>{formatDateTime(inquiry.date)}</time>
                 <span
                   className={
                     inquiry.status === "New"

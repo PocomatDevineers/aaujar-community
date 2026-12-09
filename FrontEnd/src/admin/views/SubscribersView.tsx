@@ -2,6 +2,7 @@ import EmptyState from "@/shared/components/EmptyState"
 import Pagination from "@/shared/components/Pagination"
 import { type Subscriber } from "@/shared/data/subscribers"
 import { useAdmin } from "@/admin/context/AdminContext"
+import { formatDateTime } from "@/shared/utils/date"
 
 export default function SubscribersView() {
   const {
@@ -196,7 +197,7 @@ export default function SubscribersView() {
                   <strong>{subscriber.email}</strong>
                 </div>
                 <time>
-                  {new Date(subscriber.subscribedAt).toLocaleDateString()}
+                  {formatDateTime(subscriber.subscribedAt)}
                 </time>
                 <select
                   value={subscriber.status}

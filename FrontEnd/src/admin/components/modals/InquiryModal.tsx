@@ -1,6 +1,7 @@
 import InlineStatus from "@/shared/components/InlineStatus"
 import { useAdmin } from "@/admin/context/AdminContext"
 import { useModalA11y } from "@/shared/hooks/useModalA11y"
+import { formatDateTime } from "@/shared/utils/date"
 
 export default function InquiryModal() {
   const {
@@ -90,7 +91,7 @@ export default function InquiryModal() {
           </div>
           <div>
             <span>RECEIVED</span>
-            <p>{inquiryDetail.date}</p>
+            <p>{formatDateTime(inquiryDetail.date)}</p>
           </div>
           <div>
             <span>EMAIL</span>

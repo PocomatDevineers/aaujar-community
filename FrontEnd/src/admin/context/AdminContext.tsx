@@ -16,11 +16,13 @@ import {
   clearSession,
   getSessionUser,
   hasSession,
+  isAuthError,
   SESSION_CHANGE_EVENT,
   setSessionUser,
   type AdminSessionUser,
   uploadImage,
 } from "@/shared/utils/api"
+import { formatDateTime } from "@/shared/utils/date"
 import { I } from "@/shared/data/data"
 import { storeProducts, type Product } from "@/shared/data/products"
 import {
@@ -399,10 +401,19 @@ export function AdminProvider({ children }: { children: ReactNode }) {
           })
         }
       })
-      .catch(() => {
+      .catch((error) => {
         if (cancelled) return
-        clearSession()
-        setCurrentUser(null)
+        if (isAuthError(error)) {
+          clearSession()
+          setCurrentUser(null)
+          return
+        }
+        setAdminFeedback({
+          status: "error",
+          title: "Server is waking up.",
+          message:
+            "We couldn't reach the server just now. Your session is still saved — please wait a moment and refresh.",
+        })
       })
 
     return () => {
@@ -1588,7 +1599,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
           ...filteredSubscribers.map((subscriber) => [
             subscriber.email,
             subscriber.status,
-            new Date(subscriber.subscribedAt).toLocaleString(),
+            formatDateTime(subscriber.subscribedAt),
           ]),
         ]
         const csv = rows
@@ -1674,7 +1685,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         const productRows = productInquiries.map((inquiry) => [
           "Product Quote",
           inquiry.status,
-          inquiry.date,
+          formatDateTime(inquiry.date),
           inquiry.customerName,
           inquiry.email,
           inquiry.phone,
@@ -1693,7 +1704,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
             ? "Admission Application"
             : "Contact Inquiry",
           inquiry.status,
-          inquiry.date,
+          formatDateTime(inquiry.date),
           inquiry.name,
           inquiry.email,
           inquiry.phone,

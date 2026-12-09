@@ -1,10 +1,11 @@
 import { useSyncStatus } from "@/shared/context/SyncStatusContext"
+import { formatDateTime } from "@/shared/utils/date"
 
 function formatSavedAt(savedAt: string | null) {
   if (!savedAt) return "earlier"
   const date = new Date(savedAt)
   if (Number.isNaN(date.getTime())) return "earlier"
-  return date.toLocaleString()
+  return formatDateTime(date)
 }
 
 export default function DataStatusBanner() {

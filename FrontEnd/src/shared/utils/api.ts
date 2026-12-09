@@ -27,6 +27,22 @@ export type AdminSessionUser = {
   role: "Admin" | "Staff"
 }
 
+export class ApiError extends Error {
+  status: number
+
+  constructor(message: string, status: number) {
+    super(message)
+    this.name = "ApiError"
+    this.status = status
+  }
+}
+
+export function isAuthError(error: unknown) {
+  return (
+    error instanceof ApiError && (error.status === 401 || error.status === 403)
+  )
+}
+
 function readCsrfToken() {
   const prefix = `${CSRF_COOKIE}=`
   const entry = document.cookie
@@ -148,7 +164,10 @@ export async function api<T = unknown>(
 
   if (!response.ok || !payload.status) {
     handleUnauthorized(path, response.status)
-    throw new Error(payload.message || "The request could not be completed.")
+    throw new ApiError(
+      payload.message || "The request could not be completed.",
+      response.status,
+    )
   }
 
   return payload
@@ -187,7 +206,10 @@ export async function uploadImage(file: File, retry = true): Promise<string> {
   }>
   if (!response.ok || !payload.status) {
     handleUnauthorized(path, response.status)
-    throw new Error(payload.message || "The image could not be uploaded.")
+    throw new ApiError(
+      payload.message || "The image could not be uploaded.",
+      response.status,
+    )
   }
   return payload.data.url
 }
