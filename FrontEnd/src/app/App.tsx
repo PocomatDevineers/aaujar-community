@@ -17,6 +17,7 @@ export default function App() {
 }
 
 function SiteSync() {
+  // ...
   const { setResult } = useSyncStatus()
   const { refreshSiteData } = useSiteData()
 
