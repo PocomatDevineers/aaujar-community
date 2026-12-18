@@ -88,6 +88,8 @@ export default function AdminLogin() {
                 required
                 autoComplete="email"
                 type="email"
+                maxLength={254}
+                inputMode="email"
                 value={email}
                 onChange={(event) => {
                   setEmail(event.target.value)
@@ -103,6 +105,8 @@ export default function AdminLogin() {
                   required
                   autoComplete="current-password"
                   type={showPassword ? "text" : "password"}
+                  maxLength={128}
+                  minLength={1}
                   value={password}
                   onChange={(event) => {
                     setPassword(event.target.value)

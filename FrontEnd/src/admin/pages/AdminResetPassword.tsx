@@ -79,6 +79,7 @@ export default function AdminResetPassword() {
               <input
                 required
                 minLength={8}
+                maxLength={128}
                 autoComplete="new-password"
                 type="password"
                 value={newPassword}
@@ -93,6 +94,7 @@ export default function AdminResetPassword() {
               <input
                 required
                 minLength={8}
+                maxLength={128}
                 autoComplete="new-password"
                 type="password"
                 value={confirmPassword}

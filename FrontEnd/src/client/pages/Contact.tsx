@@ -253,18 +253,30 @@ export default function Contact() {
                 label: "NAME",
                 type: "text",
                 placeholder: "Your full name",
+                autoComplete: "name",
+                maxLength: 80,
+                pattern: undefined as string | undefined,
+                inputMode: undefined as string | undefined,
               },
               {
                 name: "email",
                 label: "EMAIL",
                 type: "email",
                 placeholder: "Your email address",
+                autoComplete: "email",
+                maxLength: 254,
+                pattern: undefined as string | undefined,
+                inputMode: "email" as string | undefined,
               },
               {
                 name: "phone",
                 label: "PHONE",
                 type: "tel",
                 placeholder: "Your phone number",
+                autoComplete: "tel",
+                maxLength: 20,
+                pattern: "[+0-9()\\-\\s]{7,20}",
+                inputMode: "tel" as string | undefined,
               },
             ].map((f) => (
               <div
@@ -290,6 +302,11 @@ export default function Contact() {
                   value={form[(f.name as keyof typeof form)]}
                   onChange={set(f.name)}
                   placeholder={f.placeholder}
+                  autoComplete={f.autoComplete}
+                  maxLength={f.maxLength}
+                  pattern={f.pattern}
+                  inputMode={f.inputMode as any}
+                  title={f.name === "phone" ? "Enter a valid phone number" : undefined}
                   style={{
                     width: "100%",
                     background: "transparent",
@@ -364,6 +381,8 @@ export default function Contact() {
                 value={form.message}
                 onChange={set("message")}
                 placeholder="Tell us about yourself and your interest in fashion design..."
+                minLength={10}
+                maxLength={2000}
                 style={{
                   width: "100%",
                   background: "transparent",

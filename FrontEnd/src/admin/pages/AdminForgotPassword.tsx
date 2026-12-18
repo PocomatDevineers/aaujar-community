@@ -72,6 +72,8 @@ export default function AdminForgotPassword() {
                 autoFocus
                 autoComplete="email"
                 type="email"
+                maxLength={254}
+                inputMode="email"
                 value={email}
                 onChange={(event) => {
                   setEmail(event.target.value)

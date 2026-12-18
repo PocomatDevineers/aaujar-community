@@ -83,8 +83,27 @@ function signInquiryConfirmation(kind, source, payload) {
   );
 }
 
-function text(value) {
-  return String(value ?? "").trim();
+function text(value, max = 500) {
+  return String(value ?? "").trim().slice(0, max);
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_RE = /^[+0-9()\-\s]{7,20}$/;
+
+function validEmail(value) {
+  return EMAIL_RE.test(value) && value.length <= 254;
+}
+function validPhone(value) {
+  return !value || PHONE_RE.test(value);
+}
+function validUrl(value) {
+  if (!value) return true;
+  try {
+    const u = new URL(value);
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch {
+    return false;
+  }
 }
 
 export async function listProducts(req, res) {
@@ -170,22 +189,28 @@ function invalid(res, errors) {
 }
 
 export async function createProductInquiry(req, res) {
-  const errors = requiredFields(req.body, ["productName", "customerName", "email"]);
+  const errors = requiredFields(req.body, ["productName", "customerName", "email", "phone"]);
   if (Object.keys(errors).length) return invalid(res, errors);
 
-  const email = text(req.body.email).toLowerCase();
+  const email = text(req.body.email, 254).toLowerCase();
+  const phone = text(req.body.phone, 20);
   const source = inquirySource(req.body.source);
   const payload = {
     source,
-    productId: text(req.body.productId),
-    productName: text(req.body.productName),
-    size: text(req.body.size),
-    customerName: text(req.body.customerName),
+    productId: text(req.body.productId, 40),
+    productName: text(req.body.productName, 160),
+    size: text(req.body.size, 40),
+    customerName: text(req.body.customerName, 80),
     email,
-    phone: text(req.body.phone),
-    quantity: Math.max(1, Number(req.body.quantity) || 1),
-    message: text(req.body.message),
+    phone,
+    quantity: Math.min(99, Math.max(1, Number.parseInt(req.body.quantity, 10) || 1)),
+    message: text(req.body.message, 1000),
   };
+  if (!validEmail(email)) errors.email = "Enter a valid email address.";
+  if (!validPhone(phone)) errors.phone = "Enter a valid phone number.";
+  if (payload.customerName.length < 2) errors.customerName = "Name is too short.";
+  if (payload.productName.length < 2) errors.productName = "Product name is invalid.";
+  if (Object.keys(errors).length) return invalid(res, errors);
   const token = signInquiryConfirmation("product", source, payload);
 
   await sendInquiryConfirmationEmail(email, token, publicApiOrigin());
@@ -193,23 +218,36 @@ export async function createProductInquiry(req, res) {
 }
 
 export async function createGeneralInquiry(req, res) {
-  const errors = requiredFields(req.body, ["name", "email"]);
+  const errors = requiredFields(req.body, ["name", "email", "phone"]);
   if (Object.keys(errors).length) return invalid(res, errors);
 
-  const email = text(req.body.email).toLowerCase();
+  const email = text(req.body.email, 254).toLowerCase();
+  const phone = text(req.body.phone, 20);
   const source = inquirySource(req.body.source);
   const payload = {
     source,
-    name: text(req.body.name),
+    name: text(req.body.name, 80),
     email,
-    phone: text(req.body.phone),
-    subject: text(req.body.subject),
-    course: text(req.body.course),
-    educationalBackground: text(req.body.educationalBackground),
-    portfolio: text(req.body.portfolio),
-    motivation: text(req.body.motivation),
-    message: text(req.body.message),
+    phone,
+    subject: text(req.body.subject, 160),
+    course: text(req.body.course, 120),
+    educationalBackground: text(req.body.educationalBackground, 200),
+    portfolio: text(req.body.portfolio, 300),
+    motivation: text(req.body.motivation, 3000),
+    message: text(req.body.message, 2000),
   };
+  if (!validEmail(email)) errors.email = "Enter a valid email address.";
+  if (!validPhone(phone)) errors.phone = "Enter a valid phone number.";
+  if (payload.name.length < 2) errors.name = "Name is too short.";
+  if (source === "admission") {
+    if (!payload.course) errors.course = "Course is required.";
+    if (payload.educationalBackground.length < 2) errors.educationalBackground = "Educational background is required.";
+    if (payload.motivation.length < 20) errors.motivation = "Please provide a bit more detail.";
+  } else {
+    if (payload.message.length < 10) errors.message = "Message is too short.";
+  }
+  if (payload.portfolio && !validUrl(payload.portfolio)) errors.portfolio = "Enter a valid URL.";
+  if (Object.keys(errors).length) return invalid(res, errors);
   const token = signInquiryConfirmation("general", source, payload);
 
   await sendInquiryConfirmationEmail(email, token, publicApiOrigin());
@@ -247,6 +285,7 @@ export async function confirmInquiry(req, res) {
 export async function subscribe(req, res) {
   const email = String(req.body.email || "").trim().toLowerCase();
   if (!email) return invalid(res, { email: "Email is required." });
+  if (!validEmail(email)) return invalid(res, { email: "Enter a valid email address." });
 
   const existing = await Subscriber.findOne({ email });
   if (existing?.status === "Active") {

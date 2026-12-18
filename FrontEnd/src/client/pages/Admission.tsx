@@ -331,30 +331,55 @@ export default function Admission() {
                 label: "FULL NAME",
                 type: "text",
                 ph: "Your full name",
+                autoComplete: "name",
+                maxLength: 80,
+                pattern: undefined as string | undefined,
+                inputMode: undefined as string | undefined,
+                minLength: 2,
               },
               {
                 k: "email",
                 label: "EMAIL ADDRESS",
                 type: "email",
                 ph: "your@email.com",
+                autoComplete: "email",
+                maxLength: 254,
+                pattern: undefined as string | undefined,
+                inputMode: "email" as string | undefined,
+                minLength: undefined as number | undefined,
               },
               {
                 k: "phone",
                 label: "PHONE NUMBER",
                 type: "tel",
                 ph: "Your phone number",
+                autoComplete: "tel",
+                maxLength: 20,
+                pattern: "[+0-9()\\-\\s]{7,20}",
+                inputMode: "tel" as string | undefined,
+                minLength: undefined as number | undefined,
               },
               {
                 k: "education",
                 label: "EDUCATIONAL BACKGROUND",
                 type: "text",
                 ph: "Your highest level of education",
+                autoComplete: "off",
+                maxLength: 120,
+                pattern: undefined as string | undefined,
+                inputMode: undefined as string | undefined,
+                minLength: 2,
               },
               {
                 k: "portfolio",
                 label: "PORTFOLIO LINK (OPTIONAL)",
                 type: "url",
                 ph: "https://your-portfolio.com",
+                autoComplete: "url",
+                maxLength: 300,
+                pattern: undefined as string | undefined,
+                inputMode: "url" as string | undefined,
+                minLength: undefined as number | undefined,
               },
             ].map((f) => (
               <div
@@ -380,6 +405,12 @@ export default function Admission() {
                   value={form[(f.k as keyof typeof form)]}
                   onChange={set(f.k)}
                   placeholder={f.ph}
+                  autoComplete={f.autoComplete}
+                  maxLength={f.maxLength}
+                  pattern={f.pattern}
+                  inputMode={f.inputMode as any}
+                  minLength={f.minLength}
+                  title={f.k === "phone" ? "Enter a valid phone number" : undefined}
                   style={{
                     width: "100%",
                     background: "transparent",
@@ -454,6 +485,8 @@ export default function Admission() {
                 value={form.why}
                 onChange={set("why")}
                 placeholder="Tell us what draws you to fashion design and what you hope to achieve..."
+                minLength={20}
+                maxLength={3000}
                 style={{
                   width: "100%",
                   background: "transparent",
@@ -488,6 +521,7 @@ export default function Admission() {
                 value={form.message}
                 onChange={set("message")}
                 placeholder="Anything else you'd like us to know..."
+                maxLength={2000}
                 style={{
                   width: "100%",
                   background: "transparent",

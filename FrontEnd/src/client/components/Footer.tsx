@@ -171,6 +171,8 @@ export default function Footer() {
                 required
                 type="email"
                 autoComplete="email"
+                maxLength={254}
+                inputMode="email"
                 value={subscriberEmail}
                 disabled={busy}
                 aria-busy={busy}

@@ -408,6 +408,8 @@ export default function Shop() {
                 }}
                 placeholder="Search the collection..."
                 aria-label="Search products"
+                maxLength={80}
+                autoComplete="off"
               />
               {search && (
                 <button
@@ -1121,6 +1123,9 @@ export default function Shop() {
                     <span>FULL NAME</span>
                     <input
                       required
+                      autoComplete="name"
+                      maxLength={80}
+                      minLength={2}
                       value={inquiry.name}
                       onChange={(event) =>
                         setInquiry({ ...inquiry, name: event.target.value })
@@ -1132,6 +1137,9 @@ export default function Shop() {
                     <input
                       required
                       type="email"
+                      autoComplete="email"
+                      maxLength={254}
+                      inputMode="email"
                       value={inquiry.email}
                       onChange={(event) =>
                         setInquiry({ ...inquiry, email: event.target.value })
@@ -1143,6 +1151,11 @@ export default function Shop() {
                     <input
                       required
                       type="tel"
+                      autoComplete="tel"
+                      inputMode="tel"
+                      maxLength={20}
+                      pattern="[+0-9()\-\s]{7,20}"
+                      title="Enter a valid phone number"
                       value={inquiry.phone}
                       onChange={(event) =>
                         setInquiry({ ...inquiry, phone: event.target.value })
@@ -1184,6 +1197,8 @@ export default function Shop() {
                       max={
                         selectedProduct.stock > 0 ? selectedProduct.stock : 10
                       }
+                      step="1"
+                      inputMode="numeric"
                       value={inquiry.quantity}
                       onChange={(event) =>
                         setInquiry({ ...inquiry, quantity: event.target.value })
@@ -1194,10 +1209,12 @@ export default function Shop() {
                     <span>MESSAGE / MEASUREMENT NOTES (OPTIONAL)</span>
                     <textarea
                       rows={3}
+                      maxLength={1000}
                       value={inquiry.message}
                       onChange={(event) =>
                         setInquiry({ ...inquiry, message: event.target.value })
                       }
+                      placeholder="Measurements, preferred color, delivery timeline..."
                     />
                   </label>
                   {sendingInquiry && (
