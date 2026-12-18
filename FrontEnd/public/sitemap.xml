@@ -3,50 +3,128 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 
   <url>
-       <loc>https://aaujarbyajita.com.np/</loc>
-       <lastmod>2026-12-04T08:02:03+00:00</lastmod>
-       <priority>1.0000</priority>
+    <loc>https://aaujarbyajita.com.np/</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+    <priority>1.0000</priority>
   </url>
-
   <url>
-       <loc>https://aaujarbyajita.com.np/about</loc>
-       <lastmod>2026-12-04T08:11:01+00:00</lastmod>
-       <priority>1.0000</priority>
+    <loc>https://aaujarbyajita.com.np/about</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+    <priority>0.8000</priority>
   </url>
-
   <url>
-       <loc>https://aaujarbyajita.com.np/courses</loc>
-       <lastmod>2026-12-04T08:11:00+00:00</lastmod>
-       <priority>1.0000</priority>
+    <loc>https://aaujarbyajita.com.np/courses</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+    <priority>0.9000</priority>
   </url>
-
   <url>
-       <loc>https://aaujarbyajita.com.np/student-work</loc>
-       <lastmod>2026-12-04T08:11:00+00:00</lastmod>
-       <priority>1.0000</priority>
+    <loc>https://aaujarbyajita.com.np/courses/foundation</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+    <priority>0.7000</priority>
   </url>
-
   <url>
-       <loc>https://aaujarbyajita.com.np/shop</loc>
-       <lastmod>2026-12-04T08:11:00+00:00</lastmod>
-       <priority>1.0000</priority>
+    <loc>https://aaujarbyajita.com.np/courses/professional</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+    <priority>0.7000</priority>
   </url>
-
-    <url>
-       <loc>https://aaujarbyajita.com.np/gallery</loc>
-       <lastmod>2026-12-04T08:11:00+00:00</lastmod>
-       <priority>1.0000</priority>
-  </url>
-
-    <url>
-       <loc>https://aaujarbyajita.com.np/journal</loc>
-       <lastmod>2026-12-04T08:11:00+00:00</lastmod>
-       <priority>1.0000</priority>
-  </url>
-
   <url>
-       <loc>https://aaujarbyajita.com.np/contact</loc>
-       <lastmod>2026-12-04T08:11:00+00:00</lastmod>
-       <priority>1.0000</priority>
+    <loc>https://aaujarbyajita.com.np/courses/couture</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+    <priority>0.7000</priority>
+  </url>
+  <url>
+    <loc>https://aaujarbyajita.com.np/student-work</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+    <priority>0.8000</priority>
+  </url>
+  <url>
+    <loc>https://aaujarbyajita.com.np/student-work/contemporary-silhouettes</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+    <priority>0.6000</priority>
+  </url>
+  <url>
+    <loc>https://aaujarbyajita.com.np/student-work/reimagining-dhaka</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+    <priority>0.6000</priority>
+  </url>
+  <url>
+    <loc>https://aaujarbyajita.com.np/student-work/monochrome-architecture</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+    <priority>0.6000</priority>
+  </url>
+  <url>
+    <loc>https://aaujarbyajita.com.np/student-work/thread-and-identity</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+    <priority>0.6000</priority>
+  </url>
+  <url>
+    <loc>https://aaujarbyajita.com.np/student-work/the-drape-study</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+    <priority>0.6000</priority>
+  </url>
+  <url>
+    <loc>https://aaujarbyajita.com.np/student-work/nepali-silhouette</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+    <priority>0.6000</priority>
+  </url>
+  <url>
+    <loc>https://aaujarbyajita.com.np/shop</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+    <priority>0.8000</priority>
+  </url>
+  <url>
+    <loc>https://aaujarbyajita.com.np/gallery</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+    <priority>0.7000</priority>
+  </url>
+  <url>
+    <loc>https://aaujarbyajita.com.np/journal</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+    <priority>0.7000</priority>
+  </url>
+  <url>
+    <loc>https://aaujarbyajita.com.np/journal/future-of-nepali-fashion</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+    <priority>0.5000</priority>
+  </url>
+  <url>
+    <loc>https://aaujarbyajita.com.np/journal/sketch-to-silhouette</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+    <priority>0.5000</priority>
+  </url>
+  <url>
+    <loc>https://aaujarbyajita.com.np/journal/art-of-pattern-making</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+    <priority>0.5000</priority>
+  </url>
+  <url>
+    <loc>https://aaujarbyajita.com.np/journal/nepali-textiles</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+    <priority>0.5000</priority>
+  </url>
+  <url>
+    <loc>https://aaujarbyajita.com.np/journal/design-identity</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+    <priority>0.5000</priority>
+  </url>
+  <url>
+    <loc>https://aaujarbyajita.com.np/contact</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+    <priority>0.8000</priority>
+  </url>
+  <url>
+    <loc>https://aaujarbyajita.com.np/admission</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+    <priority>0.9000</priority>
+  </url>
+  <url>
+    <loc>https://aaujarbyajita.com.np/privacy</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+    <priority>0.3000</priority>
+  </url>
+  <url>
+    <loc>https://aaujarbyajita.com.np/terms</loc>
+    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+    <priority>0.3000</priority>
   </url>
 </urlset>

@@ -15,6 +15,8 @@ const Journal = lazy(() => import("@/client/pages/Journal"))
 const JournalDetail = lazy(() => import("@/client/pages/JournalDetail"))
 const Contact = lazy(() => import("@/client/pages/Contact"))
 const Admission = lazy(() => import("@/client/pages/Admission"))
+const PrivacyPolicy = lazy(() => import("@/client/pages/PrivacyPolicy"))
+const Terms = lazy(() => import("@/client/pages/Terms"))
 const Admin = lazy(() => import("@/admin/pages/Admin"))
 const AdminLogin = lazy(() => import("@/admin/pages/AdminLogin"))
 const AdminForgotPassword = lazy(
@@ -95,6 +97,8 @@ export const router = createBrowserRouter([
       { path: "journal/:slug", Component: JournalDetail },
       { path: "contact", Component: Contact },
       { path: "admission", Component: Admission },
+      { path: "privacy", Component: PrivacyPolicy },
+      { path: "terms", Component: Terms },
       { path: "admin-login", Component: AdminLogin },
       { path: "admin-forgot-password", Component: AdminForgotPassword },
       { path: "admin-reset-password", Component: AdminResetPassword },

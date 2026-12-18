@@ -25,6 +25,8 @@ const LINKS = [
   { label: "Journal", path: "/journal" },
   { label: "Contact", path: "/contact" },
   { label: "Admission", path: "/admission" },
+  { label: "Privacy Policy", path: "/privacy" },
+  { label: "Terms & Conditions", path: "/terms" },
 ]
 
 export default function Footer() {

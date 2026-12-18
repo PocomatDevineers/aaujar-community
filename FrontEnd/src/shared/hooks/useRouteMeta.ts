@@ -59,6 +59,14 @@ const PUBLIC_META: Record<string, PageMeta> = {
     title: `Admission | ${SITE_NAME}`,
     description: `Find admissions information for ${SITE_NAME} in Pokhara, Nepal, including course intake details and how to apply.`,
   },
+  "/privacy": {
+    title: `Privacy Policy | ${SITE_NAME}`,
+    description: `Read how ${SITE_NAME} collects, uses, protects, and manages information submitted through this website.`,
+  },
+  "/terms": {
+    title: `Terms & Conditions | ${SITE_NAME}`,
+    description: `Read the terms for using the ${SITE_NAME} website, including course, product inquiry, and content information.`,
+  },
 }
 
 const ADMIN_META: Record<string, PageMeta> = {

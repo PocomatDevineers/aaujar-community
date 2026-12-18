@@ -5,6 +5,7 @@ import Footer from "@/client/components/Footer"
 import OrganisationsAndContributor from "@/client/components/OrganisationsAndContributor"
 import PageLoader from "@/shared/components/PageLoader"
 import DataStatusBanner from "@/shared/components/DataStatusBanner"
+import CookieConsent from "@/shared/components/CookieConsent"
 import { useRouteMeta } from "@/shared/hooks/useRouteMeta"
 
 export default function Root() {
@@ -52,6 +53,7 @@ export default function Root() {
       </main>
       <OrganisationsAndContributor />
       <Footer />
+      <CookieConsent />
     </div>
   )
 }
