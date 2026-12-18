@@ -2854,6 +2854,7 @@ body {
   }
 
   .admin-header {
+    position: relative;
     align-items: flex-start;
     flex-direction: column;
     gap: 18px;
@@ -2869,9 +2870,14 @@ body {
     justify-content: space-between;
   }
 
+  .admin-notification-center {
+    position: static;
+  }
+
   .admin-notification-popover {
-    right: auto;
+    right: 0;
     left: 0;
+    width: auto;
   }
 
   .admin-stats {
